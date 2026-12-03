@@ -403,7 +403,7 @@ async function buildApk(cfg,log,prog){
   return out.finish();
 }
 
-const cfg=JSON.parse(fs.readFileSync('build.json','utf8'));
+const cfg=JSON.parse(fs.readFileSync(process.env.BUILD_CONFIG||'build.json','utf8'));
 const log=m=>console.log(m);
 const GH=process.env.GITHUB_TOKEN;
 async function getBlob(url){

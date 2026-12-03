@@ -1,198 +1,69 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kodi Build Zentrale</title>
+<title>Dein Kodi bauen lassen</title>
 <style>
-:root{--bg:#0e1116;--card:#171c24;--line:#262d38;--tx:#e8ecf2;--mu:#8b95a5;--ac:#ffb020;--ac2:#2b6cff;--ok:#3ecf8e;--er:#ff6b6b}
+:root{--bg:#0e1116;--card:#171c24;--line:#262d38;--tx:#e8ecf2;--mu:#8b95a5;--ac:#ffb020;--ac2:#2b6cff}
 *{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif;padding:16px;max-width:720px}
-h1{font-size:22px;margin:4px 0 2px}h1 span{color:var(--ac)}p.sub{color:var(--mu);margin:0 0 16px;font-size:14px}
+h1{font-size:23px;margin:4px 0 2px}h1 span{color:var(--ac)}p.sub{color:var(--mu);margin:0 0 16px;font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h3{margin:0 0 10px;font-size:16px}.card h3 b{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--ac);color:#000;font-size:13px;margin-right:8px}
-h4{margin:14px 0 4px;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
 label.f{display:block;font-size:13px;color:var(--mu);margin:10px 0 3px}
-input[type=text],input[type=number],input[type=url],input[type=password],select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0e1116;color:var(--tx);font:inherit}
-input[type=file]{width:100%;color:var(--mu);font-size:14px}
-button{background:var(--ac2);color:#fff;border:0;border-radius:10px;padding:12px 16px;font:600 15px system-ui;margin:6px 6px 0 0}
-button.alt{background:#2a3240}button.big{width:100%;background:var(--ac);color:#000;padding:15px;font-size:17px}
-button:disabled{opacity:.5}
-.row{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.row span{flex:1;word-break:break-all}.row em{color:var(--mu);font-style:normal;font-size:12px}.row input{width:20px;height:20px;flex:none}
-.warn{color:#ff7a59;font-size:11px;font-style:normal;border:1px solid #ff7a59;border-radius:6px;padding:0 5px;margin-left:4px}
+input[type=text],select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0e1116;color:var(--tx);font:inherit}
+.row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.row input{width:20px;height:20px;margin-top:2px}.row span{flex:1}.row em{display:block;color:var(--mu);font-style:normal;font-size:12px}
+button{border:0;border-radius:10px;padding:12px 16px;font:600 15px system-ui;background:#2a3240;color:#fff;margin:8px 6px 0 0}
+button.big{width:100%;background:var(--ac);color:#000;padding:16px;font-size:17px}
 .mute{color:var(--mu);font-size:14px}.note{border-left:3px solid var(--ac);padding:8px 12px;background:#1d222b;border-radius:6px;font-size:14px;margin-top:10px}
-#msg{white-space:pre-wrap;font-size:14px;margin-top:10px}.ok{color:var(--ok)}.er{color:var(--er)}
-a{color:#7fb0ff}.dl a{display:block;padding:10px 0;border-bottom:1px solid var(--line);word-break:break-all}
+a{color:#7fb0ff}details summary{color:var(--mu);font-size:14px;margin-top:12px}
 </style></head><body>
-<h1>Kodi <span>Build Zentrale</span></h1>
-<p class="sub">Einstellungen wählen, speichern und den Build auf GitHub starten.</p>
+<h1>Dein Kodi <span>bauen lassen</span></h1>
+<p class="sub">Auswählen, ein Klick, nach wenigen Minuten gibt es deine fertige APK zum Download. Es wird in der Cloud gebaut, dein Handy wird nicht belastet.</p>
 
-<div class="card"><h3><b>1</b>Verbinden</h3>
-<label class="f">Dein Repo (Besitzer/Name)</label><input type="text" id="repo" value="Chrisophy/kodi-media" autocapitalize="none" spellcheck="false">
-<label class="f">GitHub-Token</label><input type="password" id="tok" autocomplete="off" placeholder="github_pat_…">
-<label class="row"><input type="checkbox" id="remember" checked><span>Token in diesem Browser merken</span></label>
-<button id="connect">Verbinden</button>
-<div class="note">Token anlegen: GitHub → Settings → Developer settings → Fine-grained tokens. Nur dieses Repo wählen. Rechte: <b>Contents</b> und <b>Actions</b> jeweils Read and write. Das Token bleibt in deinem Browser und geht nur an GitHub.</div>
-<div id="msg"></div></div>
+<div class="card"><h3><b>1</b>Name</h3>
+<label class="f">App-Name</label><input type="text" id="name" value="ITs Possible" maxlength="30">
+<details><summary>Erweitert</summary>
+<label class="f">Paketname (leer = Standard)</label><input type="text" id="pkg" autocapitalize="none" spellcheck="false" placeholder="de.meinname.kodi"></details></div>
 
-<div id="main" hidden>
-<div class="card"><h3><b>2</b>App</h3>
-<label class="f">App-Name</label><input type="text" id="name">
-<label class="f">Alter App-Name in der APK</label><input type="text" id="oldName">
-<label class="f">Paketname</label><input type="text" id="pkg" autocapitalize="none" spellcheck="false">
-<label class="f">Versionsname</label><input type="text" id="vname">
-<label class="f">Versionscode</label><input type="number" id="vcode">
-<button class="alt" id="today">Version = heute</button></div>
+<div class="card"><h3><b>2</b>Gerät</h3>
+<label class="f">Prozessor</label><select id="abi">
+<option value="a">64 Bit (fast alle Handys, Fire TV Stick 4K, Android TV)</option>
+<option value="b">32 Bit (ältere Fire TV Sticks und Boxen)</option>
+<option value="ab">Beide Versionen</option></select></div>
 
-<div class="card"><h3><b>3</b>Original-Kodi-APK</h3>
-<label class="f">Link 64-bit (arm64-v8a)</label><input type="url" id="u64">
-<label class="f">Link 32-bit (armeabi-v7a), leer = überspringen</label><input type="url" id="u32">
-<p class="mute">Zum Beispiel der Download-Link deines Release „basis“.</p></div>
+<div class="card"><h3><b>3</b>Addons</h3>
+<p class="mute" id="st">Lade Addon-Liste …</p>
+<div id="list"></div>
+<label class="f">Standard-Skin beim ersten Start</label><select id="skin"></select></div>
 
-<div class="card"><h3><b>4</b>Bilder</h3>
-<p class="mute" id="imgState"></p>
-<label class="f">App-Symbol (Icon)</label><input type="file" id="fIcon" accept="image/*">
-<label class="f">TV-Banner (16:9)</label><input type="file" id="fBanner" accept="image/*">
-<label class="f">Startbild</label><input type="file" id="fSplash" accept="image/*">
-<p class="mute">Gewählte Bilder werden beim Speichern ins Repo geladen.</p></div>
-
-<div class="card"><h3><b>5</b>Addons</h3>
-<label class="f">Repo mit den Addons</label><input type="url" id="repoBase"><button id="loadAddons">Addon-Liste laden</button><span class="mute" id="addMsg"></span>
-<div><button class="alt" id="selOwn">Nur Eigenes</button><button class="alt" id="selNone">Keine</button></div>
-<div id="addList"></div>
-<label class="f">Standard-Skin</label><select id="defSkin"></select></div>
-
-<div class="card"><h3><b>6</b>Bauen</h3>
-<button class="alt" id="save">Nur speichern</button>
-<button class="big" id="build">Speichern und bauen</button>
-<div id="run" class="mute"></div><div id="dl" class="dl"></div></div>
-</div>
+<button class="big" id="go">APK bauen lassen</button>
+<div class="note">Du landest bei GitHub auf einem vorausgefüllten Ticket. Dort einfach <b>Create</b> bzw. <b>Submit new issue</b> drücken. Dafür brauchst du ein kostenloses GitHub-Konto. Die Antwort mit dem Download-Link kommt in dasselbe Ticket, meist nach 3 bis 8 Minuten. Den vorausgefüllten Text bitte nicht ändern.</div>
 
 <script>
-const OWN=['skin.its.possible','script.itspossible.tool','repository.kodi.media','plugin.program.itspossiblewizard','service.htmlremote'];
-const GRAY=/^(plugin\.video\.(megakino|vavooto|vav|telegramscraper|tube8porn)|repository\.(slyguy|seizu))$/;
-const $=id=>document.getElementById(id);
-const S={cfg:null,sha:null,branch:'main',addons:[],files:[]};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
-const unb64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
-function say(t,cls){const m=$('msg');m.textContent=t;m.className=cls||''}
-async function gh(path,opt={}){
-  const r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',body:opt.body?JSON.stringify(opt.body):undefined,
-    headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+$('tok').value.trim(),'X-GitHub-Api-Version':'2022-11-28'}});
-  let j=null;try{j=await r.json()}catch(e){}
-  if(r.status===401)throw new Error('Das Token wird nicht akzeptiert (401).');
-  return{status:r.status,ok:r.ok,json:j};
-}
-const repo=()=>$('repo').value.trim();
-function parseAddons(txt){
-  const out=[],seen=new Set(),re=/<addon\s[^>]*>/g;let m;
-  while((m=re.exec(txt))){const t=m[0],g=k=>(new RegExp('\\s'+k+'="([^"]*)"').exec(t)||[])[1],id=g('id');
-    if(!id||seen.has(id))continue;seen.add(id);out.push({id,version:g('version')||'',name:g('name')||id})}
-  return out.sort((a,b)=>a.id.localeCompare(b.id));
-}
-function group(id){if(id.startsWith('skin.'))return'Skins';if(id.startsWith('repository.'))return'Repositories';if(id.startsWith('script.module.'))return'Module (automatisch ergänzt)';if(id.startsWith('plugin.video.'))return'Video-Addons';return'Programme, Services, Skripte'}
-function renderAddons(sel){
-  const g={};S.addons.forEach(a=>{(g[group(a.id)]=g[group(a.id)]||[]).push(a)});
-  const order=['Skins','Programme, Services, Skripte','Repositories','Video-Addons','Module (automatisch ergänzt)'];
-  $('addList').innerHTML=order.filter(k=>g[k]).map(k=>'<h4>'+k+'</h4>'+g[k].map(a=>'<label class="row"><input type="checkbox" data-id="'+esc(a.id)+'" '+(sel.includes(a.id)?'checked':'')+'><span>'+esc(a.name)+(GRAY.test(a.id)?' <i class="warn">nur privat</i>':'')+'</span><em>'+esc(a.version)+'</em></label>').join('')).join('');
-  document.querySelectorAll('#addList input').forEach(c=>c.onchange=syncSkin);syncSkin();
-}
-const picked=()=>[...document.querySelectorAll('#addList input:checked')].map(c=>c.dataset.id);
-function syncSkin(){
-  const sk=picked().filter(i=>i.startsWith('skin.')),cur=$('defSkin').dataset.want||$('defSkin').value;
-  $('defSkin').innerHTML='<option value="">Nicht ändern (Estuary)</option>'+sk.map(s=>'<option>'+esc(s)+'</option>').join('');
-  $('defSkin').value=sk.includes(cur)?cur:'';$('defSkin').dataset.want='';
-}
-async function loadAddons(){
-  try{
-    let b=$('repoBase').value.trim();if(!b.endsWith('/'))b+='/';$('addMsg').textContent=' Lade …';
-    const r=await fetch(b+'addons.xml',{cache:'no-store'});if(!r.ok)throw new Error('addons.xml nicht erreichbar ('+r.status+')');
-    S.addons=parseAddons(await r.text());$('addMsg').textContent=' '+S.addons.length+' Addons';
-    renderAddons(S.cfg?S.cfg.addons:OWN);
-  }catch(e){$('addMsg').textContent='';say(e.message,'er')}
-}
-function fill(c){
-  $('name').value=c.name||'';$('oldName').value=c.oldName||'Kodi';$('pkg').value=c.package||'';$('vname').value=c.versionName||'';$('vcode').value=c.versionCode||'';
-  const a=c.apks||[],f=x=>(a.find(y=>y.abi===x)||{}).url||'';$('u64').value=f('arm64-v8a');$('u32').value=f('armeabi-v7a');
-  $('repoBase').value=c.repoBase||'';$('defSkin').dataset.want=c.defaultSkin||'';
-  const have=['icon','banner','splash'].map(k=>k+': '+(c[k]&&S.files.includes(c[k])?'✓ '+c[k]:'–'));$('imgState').textContent='Im Repo: '+have.join('   ');
-}
-async function connect(){
-  try{
-    say('Verbinde …');const r=await gh('/repos/'+repo());
-    if(!r.ok)throw new Error('Repo nicht gefunden oder keine Rechte ('+r.status+').');
-    S.branch=r.json.default_branch||'main';
-    const f=await gh('/repos/'+repo()+'/contents/build.json?ref='+S.branch);
-    if(!f.ok)throw new Error('build.json nicht gefunden ('+f.status+').');
-    S.sha=f.json.sha;S.cfg=JSON.parse(new TextDecoder().decode(unb64(f.json.content)));
-    const l=await gh('/repos/'+repo()+'/contents?ref='+S.branch);S.files=l.ok?l.json.map(x=>x.name):[];
-    if($('remember').checked)try{localStorage.setItem('kbtok',$('tok').value.trim())}catch(e){}else try{localStorage.removeItem('kbtok')}catch(e){}
-    fill(S.cfg);$('main').hidden=false;say('Verbunden mit '+repo()+' ('+S.branch+')','ok');await loadAddons();
-  }catch(e){say(e.message,'er')}
-}
-function readCfg(){
-  const c={...S.cfg};
-  c.name=$('name').value.trim();c.oldName=$('oldName').value.trim()||'Kodi';c.package=$('pkg').value.trim();c.versionName=$('vname').value.trim();c.versionCode=parseInt($('vcode').value,10)||0;
-  c.repoBase=$('repoBase').value.trim();c.defaultSkin=$('defSkin').value;c.addons=picked();
-  c.apks=[{abi:'arm64-v8a',url:$('u64').value.trim()},{abi:'armeabi-v7a',url:$('u32').value.trim()}];
-  return c;
-}
-function validate(c){
-  if(!c.name)return'App-Name fehlt.';
-  if(!/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(c.package))return'Ungültiger Paketname (Beispiel: de.meinname.media).';
-  if(!c.versionName||!c.versionCode)return'Versionsname und Versionscode fehlen.';
-  if(!c.apks.some(a=>a.url))return'Mindestens ein Link zur Kodi-APK fehlt.';
-  if(c.defaultSkin&&!c.addons.includes(c.defaultSkin))return'Der Standard-Skin muss auch ausgewählt sein.';
-  return null;
-}
-async function putFile(path,u8,message){
-  const ex=await gh('/repos/'+repo()+'/contents/'+encodeURIComponent(path)+'?ref='+S.branch);
-  const body={message,content:b64(u8),branch:S.branch};if(ex.ok&&ex.json.sha)body.sha=ex.json.sha;
-  const r=await gh('/repos/'+repo()+'/contents/'+encodeURIComponent(path),{method:'PUT',body});
-  if(!r.ok)throw new Error(path+' konnte nicht gespeichert werden ('+r.status+': '+((r.json&&r.json.message)||'')+')');
-  return r.json;
-}
-async function save(){
-  const c=readCfg(),err=validate(c);if(err)throw new Error(err);
-  for(const[k,id]of[['icon','fIcon'],['banner','fBanner'],['splash','fSplash']]){
-    const f=$(id).files[0];if(!f)continue;
-    const ext=(f.type==='image/jpeg'?'jpg':f.type==='image/webp'?'webp':'png'),name=k+'.'+ext;
-    say(name+' wird hochgeladen …');await putFile(name,new Uint8Array(await f.arrayBuffer()),'Bild: '+name);
-    c[k]=name;if(!S.files.includes(name))S.files.push(name);$(id).value='';
+const REPO='Chrisophy/kodi-media',BASE='https://mr-evil1.github.io/kodi-media-repo/',PRE=['skin.its.possible','script.itspossible.tool','repository.kodi.media','plugin.program.itspossiblewizard','service.htmlremote'];
+const $=i=>document.getElementById(i);let ADD=[];
+function render(){
+  $('list').innerHTML='';$('skin').innerHTML='<option value="">Kodi-Standard (Estuary)</option>';
+  for(const a of ADD){
+    const l=document.createElement('label');l.className='row';
+    l.innerHTML='<input type="checkbox" data-id="">'+'<span></span>';
+    const cb=l.firstChild;cb.dataset.id=a.id;cb.checked=PRE.includes(a.id);
+    l.lastChild.innerHTML='<b></b><em></em>';l.lastChild.firstChild.textContent=a.name;l.lastChild.lastChild.textContent=a.id+' · '+a.version;
+    $('list').appendChild(l);
+    if(a.id.startsWith('skin.')){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;if(a.id==='skin.its.possible')o.selected=true;$('skin').appendChild(o)}
   }
-  say('build.json wird gespeichert …');
-  const r=await putFile('build.json',new TextEncoder().encode(JSON.stringify(c,null,2)+'\n'),'Build-Einstellungen aktualisiert');
-  S.sha=r.content&&r.content.sha;S.cfg=c;fill(c);return c;
 }
-async function build(startBuild){
-  $('save').disabled=$('build').disabled=true;$('dl').innerHTML='';
+(async()=>{
   try{
-    const c=await save();
-    if(!startBuild){say('Gespeichert.','ok');return}
-    say('Build wird gestartet …');
-    const d=await gh('/repos/'+repo()+'/actions/workflows/build.yml/dispatches',{method:'POST',body:{ref:S.branch}});
-    if(d.status!==204)throw new Error('Build konnte nicht gestartet werden ('+d.status+': '+((d.json&&d.json.message)||'Rechte für Actions prüfen')+').');
-    say('Build gestartet.','ok');await watch(c);
-  }catch(e){say(e.message,'er')}
-  finally{$('save').disabled=$('build').disabled=false}
-}
-async function watch(c){
-  const t0=Date.now()-60000;let run=null;
-  for(let i=0;i<120;i++){
-    await new Promise(r=>setTimeout(r,i?10000:4000));
-    const r=await gh('/repos/'+repo()+'/actions/runs?event=workflow_dispatch&per_page=3');
-    run=r.ok&&(r.json.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=t0)||null;
-    if(!run){$('run').textContent='Warte auf den Start …';continue}
-    $('run').innerHTML='Status: <b>'+esc(run.status)+'</b> · <a href="'+esc(run.html_url)+'" target="_blank" rel="noopener">Protokoll öffnen</a>';
-    if(run.status==='completed')break;
-  }
-  if(!run||run.status!=='completed'){$('run').textContent+=' (läuft noch, schau später unter Releases nach)';return}
-  if(run.conclusion!=='success'){$('run').innerHTML='<span class="er">Build fehlgeschlagen.</span> <a href="'+esc(run.html_url)+'" target="_blank" rel="noopener">Protokoll öffnen</a>';return}
-  const rel=await gh('/repos/'+repo()+'/releases/tags/v'+c.versionName);
-  $('run').innerHTML='<span class="ok">Fertig.</span>';
-  if(rel.ok)$('dl').innerHTML=(rel.json.assets||[]).map(a=>'<a href="'+esc(a.browser_download_url)+'">'+esc(a.name)+' ('+(a.size/1048576).toFixed(1)+' MB)</a>').join('');
-}
-$('connect').onclick=connect;$('loadAddons').onclick=loadAddons;
-$('selOwn').onclick=()=>renderAddons(OWN);$('selNone').onclick=()=>renderAddons([]);
-$('today').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0'),dn=d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate());
-  $('vname').value=dn;$('vcode').value=''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'01'};
-$('save').onclick=()=>build(false);$('build').onclick=()=>build(true);
-try{const t=localStorage.getItem('kbtok');if(t)$('tok').value=t}catch(e){}
+    const r=await fetch(BASE+'addons.xml',{cache:'no-store'});if(!r.ok)throw 0;
+    const d=new DOMParser().parseFromString(await r.text(),'text/xml');
+    ADD=[...d.documentElement.children].filter(e=>e.tagName==='addon'&&e.getAttribute('id')).map(e=>({id:e.getAttribute('id'),name:e.getAttribute('name')||e.getAttribute('id'),version:e.getAttribute('version')||''}));
+    $('st').textContent=ADD.length+' Addons verfügbar. Häkchen setzen oder entfernen.';render();
+  }catch(e){$('st').textContent='Die Addon-Liste konnte nicht geladen werden. Bitte später noch einmal versuchen.'}
+})();
+$('go').onclick=()=>{
+  const req={name:$('name').value.trim(),addons:[...document.querySelectorAll('#list input:checked')].map(c=>c.dataset.id),defaultSkin:$('skin').value,abis:{a:['arm64-v8a'],b:['armeabi-v7a'],ab:['arm64-v8a','armeabi-v7a']}[$('abi').value]};
+  if($('pkg').value.trim())req.package=$('pkg').value.trim();
+  if(!req.name){alert('Bitte einen App-Namen eingeben.');return}
+  const body='Bauauftrag. Bitte unverändert absenden.\n\n```json\n'+JSON.stringify(req)+'\n```\n';
+  location.href='https://github.com/'+REPO+'/issues/new?title='+encodeURIComponent('[Build] '+req.name)+'&body='+encodeURIComponent(body);
+};
 </script></body></html>

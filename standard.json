@@ -1,12 +1,9 @@
 {
  "name": "ITs Possible",
- "defaultSkin": "skin.its.possible",
+ "defaultSkin": "skin.estuary",
  "addons": [
-  "skin.its.possible",
-  "script.itspossible.tool",
   "repository.kodi.media",
-  "plugin.program.itspossiblewizard",
-  "service.htmlremote"
+  "plugin.program.itspossiblewizard"
  ],
  "abis": [
   "arm64-v8a",

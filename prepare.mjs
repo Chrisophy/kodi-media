@@ -32,6 +32,7 @@ if(addons.length>60)fail('Zu viele Addons gewählt (höchstens 60).');
 const bad=addons.filter(a=>!allowed.has(a)||(erlaubt&&!erlaubt.has(a)));
 if(bad.length)fail('Diese Addons sind nicht erlaubt oder gibt es nicht: '+bad.slice(0,5).join(', '));
 let skin=String(req.defaultSkin||'');
+if(skin==='skin.estuary')skin='';
 if(skin&&(!allowed.has(skin)||(erlaubt&&!erlaubt.has(skin))))fail('Der gewählte Standard-Skin ist nicht erlaubt.');
 if(skin&&!addons.includes(skin))addons.unshift(skin);
 out.addons=[...new Set(addons)];

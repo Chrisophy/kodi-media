@@ -1,5 +1,5 @@
 {
-  "name": "IT('S) POSSIBLE",
+  "name": "ITs Possible",
   "oldName": "Kodi",
   "package": "de.itpossible.media",
   "versionName": "2026.12.03",
@@ -9,34 +9,14 @@
   "defaultSkin": "skin.its.possible",
   "addons": [
     "skin.its.possible",
-    "plugin.program.itspossiblewizard",
     "script.itspossible.tool",
-    "service.htmlremote",
     "repository.kodi.media",
-    "plugin.video.gitplayger",
-    "script.module.certifi",
-    "script.module.chardet",
-    "script.module.idna",
-    "script.module.inputstreamhelper",
-    "script.module.py7zr",
-    "script.module.pyqrcode",
-    "script.module.requests",
-    "script.module.resolveurl",
-    "script.module.six",
-    "script.module.unlock",
-    "script.module.urllib3"
+    "plugin.program.itspossiblewizard",
+    "service.htmlremote"
   ],
   "extraZipUrls": [],
   "apks": [
-    {
-      "abi": "arm64-v8a",
-      "url": "https://github.com/Chrisophy/kodi-media/releases/download/basis/Kodi-arm64-v8a.apk"
-    },
-    {
-      "abi": "armeabi-v7a",
-      "url": "https://github.com/Chrisophy/kodi-media/releases/download/basis/Kodi-armeabi-v7a.apk"
-    }
-  ],
-  "banner": "banner.png",
-  "splash": "splash.png"
+    { "abi": "arm64-v8a", "url": "" },
+    { "abi": "armeabi-v7a", "url": "" }
+  ]
 }

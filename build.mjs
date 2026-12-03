@@ -129,7 +129,7 @@ function joinBytes(list){
 function processManifest(u8,opts){
   const w=opts?u8.slice():u8,dv=new DataView(w.buffer,w.byteOffset,w.byteLength);
   if(dv.getUint16(0,true)!==3)throw new Error('AndroidManifest.xml ist kein Binär-XML.');
-  const pool=parsePool(w,8),info={package:null,versionName:null,versionCode:null,label:null,labelRef:null};
+  const pool=parsePool(w,8),info={package:null,versionName:null,versionCode:null,label:null,labelRef:null,refs:[]};
   const S=s=>{let i=pool.strs.indexOf(s);if(i<0){pool.strs.push(s);i=pool.strs.length-1}return i};
   const setStr=(a,v)=>{const i=S(v);dv.setUint32(a+8,i,true);w[a+15]=3;dv.setUint32(a+16,i,true)};
   const setInt=(a,v)=>{dv.setUint32(a+8,0xFFFFFFFF,true);w[a+15]=0x10;dv.setUint32(a+16,v>>>0,true)};
@@ -146,6 +146,7 @@ function processManifest(u8,opts){
       for(let i=0;i<ac;i++){
         const a=as+i*asz,nm=pool.strs[dv.getUint32(a+4,true)],ty=w[a+15],data=dv.getUint32(a+16,true);
         const sv=ty===3?pool.strs[data]:null;
+        if((tag==='application'||tag==='activity'||tag==='activity-alias')&&ty===1&&(nm==='icon'||nm==='roundIcon'||nm==='logo'||nm==='banner'))info.refs.push({role:nm,id:data});
         if(tag==='manifest'){
           if(nm==='package'&&sv!=null){info.package=old=sv;if(opts&&opts.package){change=opts.package!==old;setStr(a,opts.package)}}
           else if(nm==='versionName'&&sv!=null){info.versionName=sv;if(opts&&opts.versionName)setStr(a,opts.versionName)}
@@ -216,7 +217,99 @@ function pngSize(u8){
   if(u8.length<24||sig.some((v,i)=>u8[i]!==v))return null;
   const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);return{w:d.getUint32(16),h:d.getUint32(20)};
 }
+function jpegSize(u8){
+  if(u8[0]!==0xFF||u8[1]!==0xD8)return null;
+  let p=2;
+  while(p+9<u8.length){
+    if(u8[p]!==0xFF){p++;continue}
+    const t=u8[p+1];
+    if(t>=0xC0&&t<=0xCF&&t!==0xC4&&t!==0xC8&&t!==0xCC)return{h:(u8[p+5]<<8)|u8[p+6],w:(u8[p+7]<<8)|u8[p+8]};
+    p+=2+((u8[p+2]<<8)|u8[p+3]);
+  }
+  return null;
+}
+function webpSize(u8){
+  const s=(o,n)=>String.fromCharCode(...u8.subarray(o,o+n));
+  if(u8.length<30||s(0,4)!=='RIFF'||s(8,4)!=='WEBP')return null;
+  const k=s(12,4);
+  if(k==='VP8X')return{w:1+(u8[24]|(u8[25]<<8)|(u8[26]<<16)),h:1+(u8[27]|(u8[28]<<8)|(u8[29]<<16))};
+  if(k==='VP8L'){const b=u8[21]|(u8[22]<<8)|(u8[23]<<16)|(u8[24]<<24);return{w:1+(b&0x3FFF),h:1+((b>>>14)&0x3FFF)}}
+  if(k==='VP8 ')return{w:(u8[26]|(u8[27]<<8))&0x3FFF,h:(u8[28]|(u8[29]<<8))&0x3FFF};
+  return null;
+}
+function imageSize(u8){return pngSize(u8)||jpegSize(u8)||webpSize(u8)}
+function arscIndex(u8){
+  const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),hs=d.getUint16(2,true),gp=parsePool(u8,hs),map=new Map();
+  let p=hs+gp.size;
+  while(p+8<=u8.length){
+    const type=d.getUint16(p,true),size=d.getUint32(p+4,true);
+    if(size<8)break;
+    if(type===0x0200){
+      const pid=d.getUint32(p+8,true)&0xff,end=p+size;let q=p+d.getUint16(p+2,true);
+      while(q+8<=end){
+        const t=d.getUint16(q,true),h=d.getUint16(q+2,true),sz=d.getUint32(q+4,true);
+        if(sz<8)break;
+        if(t===0x0201){
+          const tid=u8[q+8],sparse=(u8[q+9]&1)!==0,cnt=d.getUint32(q+12,true),es=d.getUint32(q+16,true);
+          for(let i=0;i<cnt;i++){
+            let idx=i,off;
+            if(sparse){const e=d.getUint32(q+h+4*i,true);idx=e&0xffff;off=(e>>>16)*4}
+            else{off=d.getUint32(q+h+4*i,true);if(off===0xFFFFFFFF)continue}
+            const ep=q+es+off,esz=d.getUint16(ep,true);
+            if(d.getUint16(ep+2,true)&1)continue;
+            const vt=u8[ep+esz+3],vd=d.getUint32(ep+esz+4,true);
+            const id=(((pid<<24)|(tid<<16)|idx)>>>0);
+            let arr=map.get(id);if(!arr){arr=[];map.set(id,arr)}
+            if(vt===3)arr.push({t:3,v:gp.strs[vd]});else if(vt===1)arr.push({t:1,v:vd});
+          }
+        }
+        q+=sz;
+      }
+    }
+    p+=size;
+  }
+  return map;
+}
+function xmlRefs(u8){
+  const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  if(d.getUint16(0,true)!==3)return[];
+  const pool=parsePool(u8,8),out=[];let p=8+pool.size;
+  while(p+8<=u8.length){
+    const type=d.getUint16(p,true),size=d.getUint32(p+4,true);
+    if(size<8)break;
+    if(type===0x0102){
+      const as=p+16+d.getUint16(p+24,true),asz=d.getUint16(p+26,true),ac=d.getUint16(p+28,true);
+      for(let i=0;i<ac;i++){const a=as+i*asz;if(u8[a+15]===1){const v=d.getUint32(a+16,true);if((v>>>24)===0x7f)out.push(v)}}
+    }
+    p+=size;
+  }
+  return out;
+}
+async function brandFiles(zip){
+  const man=zip.byName.get('AndroidManifest.xml'),arsc=zip.byName.get('resources.arsc');
+  if(!man||!arsc)return[];
+  const info=processManifest(await readEntry(zip,man)).info,idx=arscIndex(await readEntry(zip,arsc)),out=new Map();
+  async function walk(id,role,depth){
+    if(depth>4)return;
+    for(const x of idx.get(id)||[]){
+      if(x.t===1){await walk(x.v>>>0,role,depth+1);continue}
+      const f=x.v,e=zip.byName.get(f);if(!e)continue;
+      if(/\.xml$/i.test(f)){for(const r of xmlRefs(await readEntry(zip,e)))await walk(r,role,depth+1)}
+      else if(!out.has(f))out.set(f,role);
+    }
+  }
+  for(const r of info.refs)await walk(r.id,r.role,0);
+  return[...out].map(([name,role])=>({name,role}));
+}
 async function detectIcons(zip){
+  try{
+    const items=[];
+    for(const b of await brandFiles(zip)){
+      const s=imageSize(await readEntry(zip,zip.byName.get(b.name)));if(!s)continue;
+      items.push({name:b.name,w:s.w,h:s.h,role:b.role==='banner'?'banner':b.role==='logo'?'logo':'icon',trusted:true});
+    }
+    if(items.length)return{items,checked:true};
+  }catch(e){}
   const pick=[],fallback=[];
   for(const e of zip.entries){
     if(!/^res\/.+\.png$/i.test(e.name))continue;
@@ -225,14 +318,14 @@ async function detectIcons(zip){
     const inDir=/^res\/(mipmap|drawable)/.test(e.name);
     if(!named&&!inDir)continue;
     if(!named&&e.usize>200000)continue;
-    const raw=await readEntry(zip,e),s=pngSize(raw);if(!s)continue;
-    const item={name:e.name,w:s.w,h:s.h};
+    const s=pngSize(await readEntry(zip,e));if(!s)continue;
+    const item={name:e.name,w:s.w,h:s.h,role:/banner/i.test(base)?'banner':'icon'};
     if(named)pick.push(item);else if(s.w===s.h&&[36,48,72,96,144,192,256,512].includes(s.w))fallback.push(item);
   }
   return pick.length?{items:pick,checked:true}:{items:fallback,checked:false};
 }
 function iconDefaults(items){
-  return items.map(x=>({...x,on:x.w===x.h||/banner/i.test(x.name)}));
+  return items.map(x=>({...x,on:x.trusted||x.w===x.h||x.role==='banner'}));
 }
 
 async function sourceAddonFiles(zip,id){
@@ -285,9 +378,10 @@ async function buildApk(cfg,log,prog){
       }
     }
   }
+  for(const[n,u8]of Object.entries(cfg.replace||{}))if(zip.byName.has(n))repl.set(n,{u8,compress:false});
   for(const ic of cfg.icons||[]){
     if(!zip.byName.has(ic.name))continue;
-    repl.set(ic.name,{u8:await cfg.makeIcon(ic.w,ic.h),compress:false});
+    repl.set(ic.name,{u8:await cfg.makeIcon(ic.w,ic.h,ic),compress:false});
   }
   const files=[];
   for(const a of cfg.addons)files.push(...await sourceAddonFiles(a.zip,a.id));
@@ -365,13 +459,14 @@ for(const id of[...extern])if(got.has(id))extern.delete(id);
 if(extern.size)log('HINWEIS: nicht im Repo und nicht in extra/: '+[...extern].join(', '));
 if(cfg.defaultSkin&&!got.has(cfg.defaultSkin))log('WARNUNG: Standard-Skin '+cfg.defaultSkin+' ist nicht unter den Addons.');
 
-function makeIcon(w,h){
-  const args=[cfg.icon,'-resize',w+'x'+h+'^','-gravity','center','-extent',w+'x'+h,'PNG32:-'];
-  for(const bin of[['magick',args],['convert',args]]){
-    try{return new Uint8Array(execFileSync(bin[0],bin[1],{maxBuffer:64<<20}))}catch(e){if(e.code!=='ENOENT')throw e}
+function convertImage(src,w,h,fmt){
+  const args=[src,'-resize',w+'x'+h+'^','-gravity','center','-extent',w+'x'+h,fmt+':-'];
+  for(const bin of['magick','convert']){
+    try{return new Uint8Array(execFileSync(bin,args,{maxBuffer:64<<20}))}catch(e){if(e.code!=='ENOENT')throw e}
   }
   throw new Error('ImageMagick fehlt');
 }
+const have=f=>f&&fs.existsSync(f);
 fs.mkdirSync('out',{recursive:true});
 const safe=cfg.name.replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'kodi';
 let made=0;
@@ -379,10 +474,28 @@ for(const a of cfg.apks){
   if(!a.url){log('Überspringe '+a.abi+' (keine URL)');continue}
   log('\n=== '+a.abi+' ===\nLade Kodi-APK');
   const blob=await getBlob(a.url),zip=await openZip(blob);
-  let icons=[];
-  if(cfg.icon&&fs.existsSync(cfg.icon)){const d=await detectIcons(zip);if(d.checked)icons=iconDefaults(d.items).filter(x=>x.on);log('Icons: '+icons.length)}
+  let icons=[];const replace={};
+  if(have(cfg.icon)||have(cfg.banner)||have(cfg.logo)){
+    const d=await detectIcons(zip);
+    if(d.checked){
+      for(const x of iconDefaults(d.items)){
+        if(!x.on)continue;
+        const src=x.role==='banner'?cfg.banner:x.role==='logo'?(have(cfg.logo)?cfg.logo:cfg.icon):cfg.icon;
+        if(have(src))icons.push({...x,src});
+      }
+    }
+    log('Icons/Banner/Logo: '+icons.length+(icons.length?' ('+icons.map(x=>x.role+' '+x.w+'x'+x.h).join(', ')+')':''));
+  }
+  if(have(cfg.splash)){
+    for(const e of zip.entries){
+      if(!/^assets\/media\/splash\.(png|jpe?g)$/i.test(e.name))continue;
+      const raw=await readEntry(zip,e),isPng=/\.png$/i.test(e.name),s=isPng?pngSize(raw):jpegSize(raw);
+      if(!s)continue;
+      replace[e.name]=convertImage(cfg.splash,s.w,s.h,isPng?'PNG32':'JPEG');log('Startbild: '+e.name+' '+s.w+'x'+s.h);
+    }
+  }
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,makeIcon:async(w,h)=>makeIcon(w,h)},log,()=>{});
+    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

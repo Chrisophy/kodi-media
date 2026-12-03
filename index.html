@@ -46,7 +46,7 @@ code,.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-al
   <p class="mute" id="sdTxt" style="margin-top:0">Lade Standard-APK …</p>
   <div id="sdBtns"></div>
   <div id="sdLink" class="hide"></div>
-  <p class="mute" style="margin:10px 0 0">Enthält unseren ITs Possible Wizard. Deutsch, QWERTZ-Tastatur und „Unbekannte Quellen“ sind schon eingestellt.</p>
+  <p class="mute" style="margin:10px 0 0">Enthält unseren Skin, das Werkzeug, den Wizard und die Web-Fernbedienung. Deutsch, QWERTZ-Tastatur und „Unbekannte Quellen“ sind schon eingestellt.</p>
   <p class="mute" style="margin:8px 0 0">Prozessor: <b>64 Bit</b> für fast alle Handys und Tablets. <b>32 Bit</b> für ältere Geräte und die meisten Fire-TV-Sticks. Im Zweifel 32 Bit nehmen.</p>
 </div>
 
@@ -92,6 +92,9 @@ code,.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-al
 <button type="button" id="none">Alle abwählen</button><button type="button" id="all">Alle auswählen</button>
 <div id="list"></div>
 <label class="f">Standard-Skin beim ersten Start</label><select id="skin"></select></div>
+
+<div class="card"><h3><b>4</b>Ansicht</h3>
+<label class="row" style="border:0"><input type="checkbox" id="desk"><span><b>Desktop-Ansicht</b><em>Deine gewählten Addons liegen als Symbole auf einem eigenen Kodi-Desktop (Addon „Kodi Desktop“). Er startet automatisch mit Kodi. Symbole lassen sich später verschieben und ergänzen.</em></span></label></div>
 
 <button class="big" id="go">APK bauen lassen</button>
 <div class="note">GitHub öffnet sich mit einem vorausgefüllten Ticket. Dort <b>Submit new issue</b> drücken, Text und Titel nicht ändern. Danach zurück auf diese Seite: Der Status erscheint oben von selbst und der Download-Link auch, meist nach 3 bis 10 Minuten.</div>
@@ -225,6 +228,7 @@ $('go').onclick=()=>{
   if(!name){alert('Bitte einen App-Namen eingeben.');return}
   if(name.length>30||!/^[\p{L}\p{N} ._-]+$/u.test(name)){alert('Der App-Name darf höchstens 30 Zeichen haben und nur Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich und Unterstrich enthalten.');return}
   const req={name,addons:[...document.querySelectorAll('#list input:checked')].map(c=>c.dataset.id),defaultSkin:$('skin').value,abis:{a:['arm64-v8a'],b:['armeabi-v7a'],ab:['arm64-v8a','armeabi-v7a']}[$('abi').value]};
+  if($('desk').checked)req.desktop=true;
   if($('pkg').value.trim())req.package=$('pkg').value.trim();
   for(const [i,k] of [['iu','iconUrl'],['bu','bannerUrl'],['su','splashUrl']])if($(i).value.trim())req[k]=$(i).value.trim();
   const al='abcdefghjkmnpqrstuvwxyz23456789';

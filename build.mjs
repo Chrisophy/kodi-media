@@ -432,7 +432,8 @@ async function buildApk(cfg,log,prog){
   }
   const files=[];
   for(const a of cfg.addons)files.push(...await sourceAddonFiles(a.zip,a.id));
-  const newPaths=new Set(files.map(f=>f.path)),out=new ZipOut(),total=zip.entries.length+files.length;let done=0;
+  const extraFiles=Object.entries(cfg.extraFiles||{});
+  const newPaths=new Set([...files.map(f=>f.path),...extraFiles.map(x=>x[0])]),out=new ZipOut(),total=zip.entries.length+files.length+extraFiles.length;let done=0;
   for(const e of zip.entries){
     prog(++done/total);
     if(/^META-INF\/.*\.(SF|RSA|DSA|EC)$/i.test(e.name)||e.name==='META-INF/MANIFEST.MF')continue;
@@ -447,6 +448,7 @@ async function buildApk(cfg,log,prog){
     const e=f.e,[s,t]=await dataRange(f.zip,e);
     out.addRaw(f.path,{method:e.method,crc:e.crc,csize:e.csize,usize:e.usize,time:e.time,date:e.date},f.zip.blob.slice(s,t));
   }
+  for(const[p,txt]of extraFiles){prog(++done/total);await out.addBytes(p,te.encode(txt),true)}
   return out.finish();
 }
 
@@ -492,8 +494,10 @@ async function fetchAddonZip(id,version){
 const repoXml=td.decode(new Uint8Array(await(await getBlob(base+'addons.xml')).arrayBuffer()));
 const repo=new Map(parseAddonsXml(repoXml).map(a=>[a.id,a]));
 const got=new Map(),extern=new Set(),queue=[...cfg.addons];
+const DESK='plugin.video.kodidesktop';
 async function addExtra(blob,label){
   const z=await openZip(blob),id=z.entries[0].name.split('/')[0];
+  if(id===DESK&&!cfg.desktop){log('Zusatz übersprungen: '+id+' (Desktop-Ansicht nicht gewählt)');return}
   got.set(id,{id,zip:z});log('Zusatz: '+id+' ('+label+')');
   const e=z.byName.get(id+'/addon.xml');if(e)parseRequires(td.decode(await readEntry(z,e))).forEach(d=>queue.push(d));
 }
@@ -510,6 +514,17 @@ while(queue.length){
 for(const id of[...extern])if(got.has(id))extern.delete(id);
 if(extern.size)log('HINWEIS: nicht im Repo und nicht in extra/: '+[...extern].join(', '));
 if(cfg.defaultSkin&&!got.has(cfg.defaultSkin))log('WARNUNG: Standard-Skin '+cfg.defaultSkin+' ist nicht unter den Addons.');
+
+let extraFiles={};
+if(cfg.desktop){
+  if(!got.has(DESK))log('WARNUNG: Desktop-Addon fehlt (Repo oder extra/) – Desktop-Ansicht wird nicht eingerichtet');
+  else{
+    const skip=/^(script\.(module|service|skin|common|kodi)\.|repository\.|resource\.|skin\.|service\.)/;
+    const items=cfg.addons.filter(id=>id!==DESK&&!skip.test(id)&&got.has(id)).map(id=>({id}));
+    extraFiles['assets/addons/'+DESK+'/desk_seed.json']=JSON.stringify({v:1,autostart:cfg.desktopAutostart!==false,items});
+    log('Desktop: '+items.length+' Symbole vorbereitet'+(cfg.desktopAutostart!==false?', Autostart an':''));
+  }
+}
 
 function convertImage(src,w,h,fmt){
   const pre=/\.png$/i.test(src)?'png:':/\.jpe?g$/i.test(src)?'jpeg:':/\.webp$/i.test(src)?'webp:':'';
@@ -566,7 +581,7 @@ for(const a of cfg.apks){
   }else if(cfg.german!==false)log('HINWEIS: Sprachpaket resource.language.de_de fehlt in extra/ – Deutsch wird nicht voreingestellt');
   Object.assign(settings,cfg.settings||{});
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscDrop,settings,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
+    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscDrop,settings,extraFiles,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

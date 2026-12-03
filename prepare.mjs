@@ -27,7 +27,7 @@ if(pkg){
   if(pkg.length>60||!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg)||/^(org\.xbmc|com\.android|android)\./.test(pkg))fail('Der Paketname ist ungültig. Beispiel: de.meinname.kodi');
   out.package=pkg;
 }
-let addons=Array.isArray(req.addons)?req.addons.map(String):[];
+let addons=Array.isArray(req.addons)?req.addons.map(String).filter(a=>a!=='plugin.video.kodidesktop'):[];
 if(addons.length>60)fail('Zu viele Addons gewählt (höchstens 60).');
 const bad=addons.filter(a=>!allowed.has(a)||(erlaubt&&!erlaubt.has(a)));
 if(bad.length)fail('Diese Addons sind nicht erlaubt oder gibt es nicht: '+bad.slice(0,5).join(', '));
@@ -35,6 +35,9 @@ let skin=String(req.defaultSkin||'');
 if(skin==='skin.estuary')skin='';
 if(skin&&(!allowed.has(skin)||(erlaubt&&!erlaubt.has(skin))))fail('Der gewählte Standard-Skin ist nicht erlaubt.');
 if(skin&&!addons.includes(skin))addons.unshift(skin);
+const DESK='plugin.video.kodidesktop';
+addons=addons.filter(a=>a!==DESK);
+if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false}else{delete out.desktop}
 out.addons=[...new Set(addons)];
 out.defaultSkin=skin;
 const want=Array.isArray(req.abis)&&req.abis.length?req.abis.filter(x=>['arm64-v8a','armeabi-v7a'].includes(x)):['arm64-v8a'];

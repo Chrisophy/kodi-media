@@ -1,5 +1,6 @@
 <img width="650" height="650" alt="icon" src="https://raw.githubusercontent.com/Chrisophy/kodi-media/main/icon.png" />
 
+
 # ITs Possible – Kodi für Android
 
 Eine deutsche Kodi-Version (Basis: Kodi 22) mit eigenem Namen, eigenen Bildern und den Addons aus unserem Team. Jeder kann sich seine eigene APK in der Cloud bauen lassen, ganz ohne Technik-Wissen und ohne Token.

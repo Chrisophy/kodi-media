@@ -1,0 +1,80 @@
+name: Standard-APK bauen
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+  push:
+    paths:
+      - 'standard.json'
+      - 'build.json'
+      - 'build.mjs'
+      - 'prepare.mjs'
+      - 'extra/**'
+      - 'icon.*'
+      - 'banner.*'
+      - 'splash.*'
+      - 'logo.*'
+      - '.github/workflows/standard.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: standard
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Auftrag pruefen
+        env:
+          STANDARD_FILE: standard.json
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node prepare.mjs
+
+      - name: ImageMagick installieren
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: APK umbauen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BUILD_CONFIG: build-user.json
+        run: node build.mjs
+
+      - name: Signieren
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS_IN: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS_IN: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ks.jks
+            export KS_PASS="$KEYSTORE_PASS" KEY_PASS="${KEY_PASS_IN:-$KEYSTORE_PASS}" ALIAS="$KEY_ALIAS_IN"
+          else
+            export KS_PASS=android KEY_PASS=android ALIAS=build
+            keytool -genkeypair -keystore ks.jks -storepass android -keypass android -alias build -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Kodi Build"
+          fi
+          for f in out/*-unsigned.apk; do
+            o="${f%-unsigned.apk}.apk"
+            "$BT/apksigner" sign --ks ks.jks --ks-key-alias "$ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out "$o" "$f"
+            rm "$f"
+          done
+          rm -f ks.jks
+
+      - name: Standard-Release erneuern
+        run: |
+          gh release delete standard --cleanup-tag --yes || true
+          gh release create standard --title "Standard-APK" --notes "Fertige Standard-Version, automatisch gebaut am $(date -u +%d.%m.%Y)" out/*.apk

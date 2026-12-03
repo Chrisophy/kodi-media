@@ -1,0 +1,22 @@
+{
+  "name": "IT('S) POSSIBLE",
+  "oldName": "Kodi",
+  "package": "de.itpossible.media",
+  "versionName": "2026.12.03",
+  "versionCode": 2026120301,
+  "icon": "icon.png",
+  "repoBase": "https://mr-evil1.github.io/kodi-media-repo/",
+  "defaultSkin": "skin.its.possible",
+  "addons": [
+    "skin.its.possible",
+    "script.itspossible.tool",
+    "repository.kodi.media",
+    "plugin.program.itspossiblewizard",
+    "service.htmlremote"
+  ],
+  "extraZipUrls": [],
+  "apks": [
+    { "abi": "arm64-v8a", "url": "" },
+    { "abi": "armeabi-v7a", "url": "" }
+  ]
+}

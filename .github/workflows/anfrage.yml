@@ -30,6 +30,8 @@ jobs:
       - name: Auftrag pruefen
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: node prepare.mjs
 
       - name: Rueckmeldung Start

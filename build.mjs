@@ -187,6 +187,34 @@ function editArsc(u8,oldName,newName){
   const np=buildPool(pool),out=joinBytes([u8.subarray(0,pool.off),np,u8.subarray(pool.off+pool.size)]);
   new DataView(out.buffer).setUint32(4,out.length,true);return{u8:out,count:n};
 }
+function dropArscEntries(u8,names){
+  const d0=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),hs=d0.getUint16(2,true),gp=parsePool(u8,hs),want=new Set();
+  gp.strs.forEach((s,i)=>{if(names.includes(s))want.add(i)});
+  const out=new Uint8Array(u8),d=new DataView(out.buffer);let n=0,p=hs+gp.size;
+  while(p+8<=out.length){
+    const type=d.getUint16(p,true),size=d.getUint32(p+4,true);
+    if(size<8)break;
+    if(type===0x0200){
+      const end=p+size;let q=p+d.getUint16(p+2,true);
+      while(q+8<=end){
+        const t=d.getUint16(q,true),h=d.getUint16(q+2,true),sz=d.getUint32(q+4,true);
+        if(sz<8)break;
+        if(t===0x0201&&(out[q+9]&1)===0){
+          const cnt=d.getUint32(q+12,true),es=d.getUint32(q+16,true);
+          for(let i=0;i<cnt;i++){
+            const off=d.getUint32(q+h+4*i,true);if(off===0xFFFFFFFF)continue;
+            const ep=q+es+off,esz=d.getUint16(ep,true);
+            if(d.getUint16(ep+2,true)&1)continue;
+            if(out[ep+esz+3]===3&&want.has(d.getUint32(ep+esz+4,true))){d.setUint32(q+h+4*i,0xFFFFFFFF,true);n++}
+          }
+        }
+        q+=sz;
+      }
+    }
+    p+=size;
+  }
+  return{u8:out,count:n};
+}
 function countInArsc(u8,name){
   const d=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
   return parsePool(u8,d.getUint16(2,true)).strs.filter(s=>s===name).length;
@@ -353,10 +381,9 @@ async function buildApk(cfg,log,prog){
     log(r.count+' Stelle(n) mit „'+cfg.oldName+'“ ersetzt');
     aU8=r.u8;
   }
-  if(aEntry&&cfg.arscSwap&&Object.keys(cfg.arscSwap).length){
-    let cur=aU8||await readEntry(zip,aEntry),n=0;
-    for(const[from,to]of Object.entries(cfg.arscSwap)){const r=editArsc(cur,from,to);cur=r.u8;n+=r.count}
-    log('Adaptives Icon auf neues Bild umgestellt: '+n);aU8=cur;
+  if(aEntry&&cfg.arscDrop&&cfg.arscDrop.length){
+    const r=dropArscEntries(aU8||await readEntry(zip,aEntry),cfg.arscDrop);
+    log('Adaptives Icon entfernt, Standard-Icons gelten: '+r.count);aU8=r.u8;
   }
   if(aU8)repl.set('resources.arsc',{u8:aU8,compress:false});
   if(cfg.defaultSkin){
@@ -487,7 +514,7 @@ for(const a of cfg.apks){
   if(!a.url){log('Überspringe '+a.abi+' (keine URL)');continue}
   log('\n=== '+a.abi+' ===\nLade Kodi-APK');
   const blob=await getBlob(a.url),zip=await openZip(blob);
-  let icons=[],arscSwap=null;const replace={};
+  let icons=[],arscDrop=null;const replace={};
   if(have(cfg.icon)||have(cfg.banner)||have(cfg.logo)){
     const d=await detectIcons(zip);
     if(d.checked){
@@ -497,8 +524,7 @@ for(const a of cfg.apks){
         if(have(src))icons.push({...x,src});
       }
     }
-    const sq=icons.filter(x=>x.role==='icon').sort((a,b)=>b.w-a.w)[0];
-    if(sq&&d.adaptive&&d.adaptive.length){arscSwap={};for(const f of d.adaptive)arscSwap[f]=sq.name}
+    if(icons.some(x=>x.role==='icon')&&d.adaptive&&d.adaptive.length)arscDrop=d.adaptive.slice();
     log('Icons/Banner/Logo: '+icons.length+(icons.length?' ('+icons.map(x=>x.role+' '+x.w+'x'+x.h).join(', ')+')':''));
   }
   const pngJpg=e=>/\.png$/i.test(e.name)?'PNG32':'JPEG';
@@ -521,7 +547,7 @@ for(const a of cfg.apks){
   }
   if(media.length)log('Bilder in der App ersetzt: '+media.length+' ('+[...new Set(media)].slice(0,8).join(', ')+')');
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscSwap,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
+    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscDrop,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

@@ -29,9 +29,26 @@ if(skin&&!allowed.has(skin))fail('Der gewählte Standard-Skin existiert nicht.')
 if(skin&&!addons.includes(skin))addons.unshift(skin);
 out.addons=[...new Set(addons)];
 out.defaultSkin=skin;
-const want=Array.isArray(req.abis)&&req.abis.length?req.abis:['arm64-v8a'];
-out.apks=base.apks.filter(a=>a.url&&want.includes(a.abi));
-if(!out.apks.length)fail('Für die gewählte Prozessor-Art gibt es keine Basis-APK.');
+const want=Array.isArray(req.abis)&&req.abis.length?req.abis.filter(x=>['arm64-v8a','armeabi-v7a'].includes(x)):['arm64-v8a'];
+let assets=null;
+async function basisAssets(){
+  if(assets)return assets;
+  const repo=process.env.GITHUB_REPOSITORY||'Chrisophy/kodi-media';
+  const h={'User-Agent':'kodi-build','Accept':'application/vnd.github+json'};
+  if(process.env.GH_TOKEN)h.Authorization='Bearer '+process.env.GH_TOKEN;
+  try{
+    const rr=await fetch('https://api.github.com/repos/'+repo+'/releases/tags/basis',{headers:h,signal:AbortSignal.timeout(20000)});
+    assets=rr.ok?((await rr.json()).assets||[]).filter(a=>/\.apk$/i.test(a.name)):[];
+  }catch(e){assets=[]}
+  return assets;
+}
+out.apks=[];
+for(const abi of want){
+  let url=(base.apks.find(a=>a.abi===abi)||{}).url||'';
+  if(!url){const a=(await basisAssets()).find(x=>x.name.includes(abi));if(a)url=a.browser_download_url}
+  if(url)out.apks.push({abi,url});
+}
+if(!out.apks.length)fail('Für die gewählte Prozessor-Art wurde keine Kodi-APK gefunden. Lade die offizielle Kodi-APK in den Release „basis“ hoch. Der Dateiname muss arm64-v8a (64 Bit) bzw. armeabi-v7a (32 Bit) enthalten.');
 out.extraZipUrls=[];
 for(const k of['icon','banner','splash','logo'])if(base[k]&&!fs.existsSync(base[k]))delete out[k];
 const kinds={icon:'Symbol',banner:'Banner',splash:'Startbild'};

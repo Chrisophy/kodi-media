@@ -1,7 +1,6 @@
 {
  "hinweis": "Nur diese Addons erscheinen auf der Bestellseite und werden vom Bau akzeptiert. Hilfsbibliotheken (script.module.*) werden automatisch ergänzt.",
  "addons": [
-  "plugin.program.ftp",
   "plugin.program.itspossiblewizard",
   "plugin.video.alpenrammler",
   "plugin.video.atvdownloader",

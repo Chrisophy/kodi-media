@@ -1,0 +1,99 @@
+name: Kodi per Ticket bauen
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: anfrage-${{ github.event.issue.user.login }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: startsWith(github.event.issue.title, '[Build]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUM: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Auftrag pruefen
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node prepare.mjs
+
+      - name: Rueckmeldung Start
+        run: gh issue comment "$NUM" --body "Dein Build läuft. Das dauert meist 3 bis 8 Minuten. Der Download-Link erscheint hier."
+
+      - name: ImageMagick installieren
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: APK umbauen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BUILD_CONFIG: build-user.json
+        run: node build.mjs
+
+      - name: Signieren
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS_IN: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS_IN: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ks.jks
+            export KS_PASS="$KEYSTORE_PASS" KEY_PASS="${KEY_PASS_IN:-$KEYSTORE_PASS}" ALIAS="$KEY_ALIAS_IN"
+          else
+            export KS_PASS=android KEY_PASS=android ALIAS=build
+            keytool -genkeypair -keystore ks.jks -storepass android -keypass android -alias build -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Kodi Build"
+          fi
+          for f in out/*-unsigned.apk; do
+            o="${f%-unsigned.apk}.apk"
+            "$BT/apksigner" sign --ks ks.jks --ks-key-alias "$ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out "$o" "$f"
+            rm "$f"
+          done
+          rm -f ks.jks
+
+      - name: Veroeffentlichen und antworten
+        run: |
+          TAG="anfrage-$NUM"
+          gh release create "$TAG" --title "Build $NUM" --notes "Gebaut aus Ticket #$NUM" out/*.apk
+          {
+            echo "Fertig. Download:"
+            echo
+            for f in out/*.apk; do
+              n=$(basename "$f")
+              echo "- [$n](https://github.com/${{ github.repository }}/releases/download/$TAG/$n)"
+            done
+            echo
+            echo "arm64-v8a ist für fast alle aktuellen Geräte richtig. Zum Installieren die Datei öffnen und die Installation aus dieser Quelle erlauben."
+          } > antwort.md
+          gh issue comment "$NUM" --body-file antwort.md
+          gh issue close "$NUM" --reason completed
+
+      - name: Alte Builds aufraeumen
+        run: |
+          gh release list --limit 300 --json tagName,createdAt \
+            | jq -r '[.[]|select(.tagName|startswith("anfrage-"))]|sort_by(.createdAt)|reverse|.[30:]|.[].tagName' \
+            | while read -r t; do gh release delete "$t" --cleanup-tag --yes; done
+
+      - name: Fehler melden
+        if: failure()
+        run: |
+          MSG="Der Build ist fehlgeschlagen."
+          [ -f fehler.txt ] && MSG="$MSG"$'\n\n'"$(cat fehler.txt)"
+          MSG="$MSG"$'\n\n'"Protokoll: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh issue comment "$NUM" --body "$MSG"
+          gh issue close "$NUM" --reason "not planned"

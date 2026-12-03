@@ -516,9 +516,37 @@ async function addExtra(blob,label){
 }
 if(fs.existsSync('extra'))for(const f of fs.readdirSync('extra').filter(n=>n.endsWith('.zip')))await addExtra(await fs.openAsBlob('extra/'+f),f);
 for(const u of cfg.extraZipUrls||[])await addExtra(await getBlob(u),u);
+const KODI_FEST=new Set(['script.module.pil','script.module.pycryptodome']);
+let offRepo=null;
+async function offizielleModule(){
+  if(offRepo)return offRepo;
+  offRepo={base:'',map:new Map()};
+  for(const br of['piers','omega']){
+    for(const host of(process.env.KODI_MIRROR?[process.env.KODI_MIRROR]:['https://mirrors.kodi.tv/addons/','https://ftp.fau.de/xbmc/addons/'])){
+      try{
+        const x=td.decode(new Uint8Array(await(await getBlob(host+br+'/addons.xml')).arrayBuffer()));
+        const m=new Map(parseAddonsXml(x).filter(a=>/^script\.module\./.test(a.id)).map(a=>[a.id,a]));
+        if(m.size){offRepo={base:host+br+'/',map:m};log('Offizielles Kodi-Repo: '+br+' ('+m.size+' Module)');return offRepo}
+      }catch(e){log('  Offizielles Repo '+host+br+' nicht erreichbar: '+e.message)}
+    }
+  }
+  return offRepo;
+}
 while(queue.length){
   const id=queue.shift();if(got.has(id))continue;
-  const a=repo.get(id);if(!a){extern.add(id);continue}
+  let a=repo.get(id);
+  if(!a){
+    if(!/^script\.module\./.test(id)||KODI_FEST.has(id)){extern.add(id);continue}
+    const off=await offizielleModule(),o=off.map.get(id);
+    if(!o){extern.add(id);continue}
+    try{
+      log('Lade '+id+' '+o.version+' (Abhängigkeit, offizielles Kodi-Repo)');
+      const zip=await openZip(await getBlob(off.base+id+'/'+id+'-'+o.version+'.zip'));got.set(id,{id,zip});
+      const e=zip.byName.get(id+'/addon.xml');
+      if(e)parseRequires(td.decode(await readEntry(zip,e))).forEach(d=>queue.push(d));
+    }catch(e){log('WARNUNG: '+id+' konnte nicht geladen werden: '+e.message);extern.add(id)}
+    continue;
+  }
   log('Lade '+id+' '+a.version+(cfg.addons.includes(id)?'':' (Abhängigkeit)'));
   const zip=await openZip(await fetchAddonZip(id,a.version));got.set(id,{id,zip});
   const e=zip.byName.get(id+'/addon.xml');

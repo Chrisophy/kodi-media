@@ -212,7 +212,7 @@ async function poll(){
     const j=await rr.json();
     const as=(j.assets||[]).filter(a=>/\.apk$/i.test(a.name));
     if(!as.length)throw 0;
-    setStat('ok','Fertig: '+o.name,'Hier ist deine APK. Die Anleitung zum Installieren steht weiter oben.',3,as.map(a=>dlButton(a)));
+    setStat('ok','Fertig: '+o.name,'Hier ist deine APK. Die Anleitung zum Installieren steht weiter unten.',3,as.map(a=>dlButton(a)));
     stopPoll();
   }catch(e){
     o.miss=(o.miss||0)+1;save(o);

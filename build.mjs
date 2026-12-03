@@ -223,6 +223,10 @@ function setDefaultSkin(xml,id){
   const re=/(<setting\s+id="lookandfeel\.skin"[\s\S]*?<default>)([^<]*)(<\/default>)/;
   return re.test(xml)?xml.replace(re,'$1'+id+'$3'):null;
 }
+function setSettingDefault(xml,id,val){
+  const re=new RegExp('(<setting\\s+id="'+id.replace(/\./g,'\\.')+'"(?:(?!</setting>)[\\s\\S])*?<default>)([^<]*)(</default>)');
+  return re.test(xml)?xml.replace(re,(m,a,b,d)=>a+val+d):null;
+}
 function parseAddonsXml(txt){
   const out=[],seen=new Set(),re=/<addon\s[^>]*>/g;let m;
   while((m=re.exec(txt))){
@@ -395,6 +399,15 @@ async function buildApk(cfg,log,prog){
     }
     if(!done)log('WARNUNG: Standard-Skin-Eintrag nicht gefunden – Skin ist eingebaut, aber nicht voreingestellt');
   }
+  if(cfg.settings&&Object.keys(cfg.settings).length){
+    const n='assets/system/settings/settings.xml',e=zip.byName.get(n);
+    if(e){
+      let x=repl.has(n)?td.decode(repl.get(n).u8):td.decode(await readEntry(zip,e)),ok=[],miss=[];
+      for(const[k,v]of Object.entries(cfg.settings)){const r=setSettingDefault(x,k,v);if(r!==null){x=r;ok.push(k)}else miss.push(k)}
+      repl.set(n,{u8:te.encode(x),compress:true});
+      log('Voreinstellungen gesetzt: '+ok.length+(miss.length?' (nicht gefunden: '+miss.join(', ')+')':''));
+    }else log('WARNUNG: settings.xml fehlt – Voreinstellungen nicht gesetzt');
+  }
   {
     const mf=zip.byName.get('assets/system/addon-manifest.xml');
     if(!mf){if(cfg.addons.length)log('WARNUNG: addon-manifest.xml fehlt – eingebaute Addons werden nicht aktiviert')}
@@ -546,8 +559,14 @@ for(const a of cfg.apks){
     }
   }
   if(media.length)log('Bilder in der App ersetzt: '+media.length+' ('+[...new Set(media)].slice(0,8).join(', ')+')');
+  const settings={};
+  if(cfg.unknownSources!==false)settings['addons.unknownsources']='true';
+  if(cfg.german!==false&&got.has('resource.language.de_de')){
+    Object.assign(settings,{'locale.language':'resource.language.de_de','locale.country':'Deutschland','locale.keyboardlayouts':'German QWERTZ','locale.activekeyboardlayout':'German QWERTZ'});
+  }else if(cfg.german!==false)log('HINWEIS: Sprachpaket resource.language.de_de fehlt in extra/ – Deutsch wird nicht voreingestellt');
+  Object.assign(settings,cfg.settings||{});
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscDrop,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
+    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscDrop,settings,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

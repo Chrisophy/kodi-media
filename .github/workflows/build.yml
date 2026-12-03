@@ -1,1 +1,58 @@
+name: Kodi bauen
 
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ImageMagick installieren
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: APK umbauen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node build.mjs
+
+      - name: Signieren
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS_IN: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS_IN: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ks.jks
+            export KS_PASS="$KEYSTORE_PASS" KEY_PASS="${KEY_PASS_IN:-$KEYSTORE_PASS}" ALIAS="$KEY_ALIAS_IN"
+          else
+            echo "::warning::Kein eigener Schluessel hinterlegt. Es wird mit einem neuen Zufallsschluessel signiert. Spaetere Versionen lassen sich dann nicht ueber diese installieren."
+            export KS_PASS=android KEY_PASS=android ALIAS=build
+            keytool -genkeypair -keystore ks.jks -storepass android -keypass android -alias build -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Kodi Build"
+          fi
+          for f in out/*-unsigned.apk; do
+            o="${f%-unsigned.apk}.apk"
+            "$BT/apksigner" sign --ks ks.jks --ks-key-alias "$ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out "$o" "$f"
+            "$BT/apksigner" verify --print-certs "$o" | head -3
+            rm "$f"
+          done
+          rm -f ks.jks
+          ls -la out
+
+      - name: Release veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(jq -r .versionName build.json)"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Automatisch gebaut"
+          gh release upload "$TAG" out/*.apk --clobber

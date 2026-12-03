@@ -34,5 +34,22 @@ out.apks=base.apks.filter(a=>a.url&&want.includes(a.abi));
 if(!out.apks.length)fail('Für die gewählte Prozessor-Art gibt es keine Basis-APK.');
 out.extraZipUrls=[];
 for(const k of['icon','banner','splash','logo'])if(base[k]&&!fs.existsSync(base[k]))delete out[k];
+const kinds={icon:'Symbol',banner:'Banner',splash:'Startbild'};
+for(const k of Object.keys(kinds)){
+  const u=String(req[k+'Url']||'').trim();
+  if(!u)continue;
+  let url;try{url=new URL(u)}catch(e){fail('Der Bildlink für '+kinds[k]+' ist ungültig.')}
+  if(url.protocol!=='https:')fail('Bildlinks müssen mit https:// beginnen ('+kinds[k]+').');
+  const h=url.hostname;
+  if(!h.includes('.')||/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[)/.test(h)||/\.(local|internal)$/.test(h))fail('Dieser Bildlink ist nicht erlaubt ('+kinds[k]+').');
+  let res;try{res=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(20000)})}catch(e){fail('Das Bild für '+kinds[k]+' konnte nicht geladen werden.')}
+  if(!res.ok)fail('Das Bild für '+kinds[k]+' konnte nicht geladen werden (Status '+res.status+').');
+  const fin=new URL(res.url);if(fin.protocol!=='https:')fail('Das Bild für '+kinds[k]+' wird über eine unsichere Weiterleitung geliefert.');
+  const buf=Buffer.from(await res.arrayBuffer());
+  if(buf.length>3000000)fail('Das Bild für '+kinds[k]+' ist größer als 3 MB.');
+  const ext=buf.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':(buf[0]===0xFF&&buf[1]===0xD8)?'jpg':(buf.subarray(0,4).toString()==='RIFF'&&buf.subarray(8,12).toString()==='WEBP')?'webp':null;
+  if(!ext)fail('Das Bild für '+kinds[k]+' muss PNG, JPG oder WebP sein.');
+  const f='user-'+k+'.'+ext;fs.writeFileSync(f,buf);out[k]=f;
+}
 fs.writeFileSync('build-user.json',JSON.stringify(out,null,1));
 console.log('Auftrag ok:',out.name,out.package,out.addons.length+' Addons',out.apks.map(a=>a.abi).join('+'));

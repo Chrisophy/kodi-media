@@ -460,7 +460,8 @@ if(extern.size)log('HINWEIS: nicht im Repo und nicht in extra/: '+[...extern].jo
 if(cfg.defaultSkin&&!got.has(cfg.defaultSkin))log('WARNUNG: Standard-Skin '+cfg.defaultSkin+' ist nicht unter den Addons.');
 
 function convertImage(src,w,h,fmt){
-  const args=[src,'-resize',w+'x'+h+'^','-gravity','center','-extent',w+'x'+h,fmt+':-'];
+  const pre=/\.png$/i.test(src)?'png:':/\.jpe?g$/i.test(src)?'jpeg:':/\.webp$/i.test(src)?'webp:':'';
+  const args=['-limit','area','64MP','-limit','memory','512MiB',pre+src,'-resize',w+'x'+h+'^','-gravity','center','-extent',w+'x'+h,fmt+':-'];
   for(const bin of['magick','convert']){
     try{return new Uint8Array(execFileSync(bin,args,{maxBuffer:64<<20}))}catch(e){if(e.code!=='ENOENT')throw e}
   }

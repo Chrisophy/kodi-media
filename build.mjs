@@ -431,7 +431,18 @@ async function buildApk(cfg,log,prog){
     repl.set(ic.name,{u8:await cfg.makeIcon(ic.w,ic.h,ic),compress:false});
   }
   const files=[];
-  for(const a of cfg.addons)files.push(...await sourceAddonFiles(a.zip,a.id));
+  for(const a of cfg.addons){
+    const fl=await sourceAddonFiles(a.zip,a.id);
+    if((cfg.noService||[]).includes(a.id)){
+      const ax=fl.find(f=>f.path==='assets/addons/'+a.id+'/addon.xml');
+      if(ax){
+        const x=td.decode(await readEntry(ax.zip,ax.e));
+        const y=x.replace(/<extension\b[^>]*point="xbmc\.service"[^>]*\/>/g,'').replace(/<extension\b[^>]*point="xbmc\.service"[^>]*>[\s\S]*?<\/extension>/g,'');
+        if(y!==x){ax.u8=te.encode(y);log('Start-Dienst entfernt (Absturzschutz): '+a.id)}
+      }
+    }
+    files.push(...fl);
+  }
   const extraFiles=Object.entries(cfg.extraFiles||{});
   const newPaths=new Set([...files.map(f=>f.path),...extraFiles.map(x=>x[0])]),out=new ZipOut(),total=zip.entries.length+files.length+extraFiles.length;let done=0;
   for(const e of zip.entries){
@@ -445,6 +456,7 @@ async function buildApk(cfg,log,prog){
   }
   for(const f of files){
     prog(++done/total);
+    if(f.u8){await out.addBytes(f.path,f.u8,true);continue}
     const e=f.e,[s,t]=await dataRange(f.zip,e);
     out.addRaw(f.path,{method:e.method,crc:e.crc,csize:e.csize,usize:e.usize,time:e.time,date:e.date},f.zip.blob.slice(s,t));
   }
@@ -453,6 +465,7 @@ async function buildApk(cfg,log,prog){
 }
 
 const cfg=JSON.parse(fs.readFileSync(process.env.BUILD_CONFIG||'build.json','utf8'));
+if(!Array.isArray(cfg.noService))cfg.noService=['plugin.program.ftp'];
 const log=m=>console.log(m);
 const GH=process.env.GITHUB_TOKEN;
 for(const k of['icon','banner','splash','logo']){
@@ -581,7 +594,7 @@ for(const a of cfg.apks){
   }else if(cfg.german!==false)log('HINWEIS: Sprachpaket resource.language.de_de fehlt in extra/ – Deutsch wird nicht voreingestellt');
   Object.assign(settings,cfg.settings||{});
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscDrop,settings,extraFiles,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
+    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscDrop,settings,extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

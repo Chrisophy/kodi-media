@@ -4,7 +4,9 @@
  "addons": [
   "skin.its.possible",
   "script.itspossible.tool",
-  "repository.kodi.media"
+  "repository.kodi.media",
+  "plugin.program.itspossiblewizard",
+  "service.htmlremote"
  ],
  "abis": [
   "arm64-v8a",

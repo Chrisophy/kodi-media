@@ -35,6 +35,7 @@ a{color:#7fb0ff}details summary{color:var(--mu);font-size:14px;margin-top:12px}
 
 <div class="card"><h3><b>3</b>Addons</h3>
 <p class="mute" id="st">Lade Addon-Liste …</p>
+<button type="button" id="none">Alle abwählen</button><button type="button" id="all">Alle auswählen</button>
 <div id="list"></div>
 <label class="f">Standard-Skin beim ersten Start</label><select id="skin"></select></div>
 
@@ -42,27 +43,30 @@ a{color:#7fb0ff}details summary{color:var(--mu);font-size:14px;margin-top:12px}
 <div class="note">Du landest bei GitHub auf einem vorausgefüllten Ticket. Dort einfach <b>Create</b> bzw. <b>Submit new issue</b> drücken. Dafür brauchst du ein kostenloses GitHub-Konto. Die Antwort mit dem Download-Link kommt in dasselbe Ticket, meist nach 3 bis 8 Minuten. Den vorausgefüllten Text bitte nicht ändern.</div>
 
 <script>
-const REPO='Chrisophy/kodi-media',BASE='https://mr-evil1.github.io/kodi-media-repo/',PRE=['skin.its.possible','script.itspossible.tool','repository.kodi.media','plugin.program.itspossiblewizard','service.htmlremote'];
+const REPO='Chrisophy/kodi-media',BASE='https://mr-evil1.github.io/kodi-media-repo/',PRE=[];
 const $=i=>document.getElementById(i);let ADD=[];
 function render(){
   $('list').innerHTML='';$('skin').innerHTML='<option value="">Kodi-Standard (Estuary)</option>';
   for(const a of ADD){
+    if(a.id.startsWith('script.module.'))continue;
     const l=document.createElement('label');l.className='row';
     l.innerHTML='<input type="checkbox" data-id="">'+'<span></span>';
     const cb=l.firstChild;cb.dataset.id=a.id;cb.checked=PRE.includes(a.id);
     l.lastChild.innerHTML='<b></b><em></em>';l.lastChild.firstChild.textContent=a.name;l.lastChild.lastChild.textContent=a.id+' · '+a.version;
     $('list').appendChild(l);
-    if(a.id.startsWith('skin.')){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;if(a.id==='skin.its.possible')o.selected=true;$('skin').appendChild(o)}
+    if(a.id.startsWith('skin.')){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;$('skin').appendChild(o)}
   }
 }
 (async()=>{
   try{
     const r=await fetch(BASE+'addons.xml',{cache:'no-store'});if(!r.ok)throw 0;
     const d=new DOMParser().parseFromString(await r.text(),'text/xml');
-    ADD=[...d.documentElement.children].filter(e=>e.tagName==='addon'&&e.getAttribute('id')).map(e=>({id:e.getAttribute('id'),name:e.getAttribute('name')||e.getAttribute('id'),version:e.getAttribute('version')||''}));
-    $('st').textContent=ADD.length+' Addons verfügbar. Häkchen setzen oder entfernen.';render();
+    ADD=[...d.documentElement.children].filter(e=>e.tagName==='addon'&&e.getAttribute('id')).map(e=>({id:e.getAttribute('id'),name:(e.getAttribute('name')||e.getAttribute('id')).replace(/\[\/?(COLOR[^\]]*|B|I|CR|LIGHT|UPPERCASE|LOWERCASE)\]/gi,'').trim()||e.getAttribute('id'),version:e.getAttribute('version')||''}));
+    $('st').textContent=ADD.filter(a=>!a.id.startsWith('script.module.')).length+' Addons verfügbar. Es ist nichts vorausgewählt. Die nötigen Hilfsbibliotheken werden automatisch ergänzt.';render();
   }catch(e){$('st').textContent='Die Addon-Liste konnte nicht geladen werden. Bitte später noch einmal versuchen.'}
 })();
+$('none').onclick=()=>document.querySelectorAll('#list input').forEach(c=>c.checked=false);
+$('all').onclick=()=>document.querySelectorAll('#list input').forEach(c=>c.checked=true);
 $('go').onclick=()=>{
   const req={name:$('name').value.trim(),addons:[...document.querySelectorAll('#list input:checked')].map(c=>c.dataset.id),defaultSkin:$('skin').value,abis:{a:['arm64-v8a'],b:['armeabi-v7a'],ab:['arm64-v8a','armeabi-v7a']}[$('abi').value]};
   if($('pkg').value.trim())req.package=$('pkg').value.trim();

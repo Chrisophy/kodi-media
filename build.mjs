@@ -287,28 +287,28 @@ function xmlRefs(u8){
 }
 async function brandFiles(zip){
   const man=zip.byName.get('AndroidManifest.xml'),arsc=zip.byName.get('resources.arsc');
-  if(!man||!arsc)return[];
-  const info=processManifest(await readEntry(zip,man)).info,idx=arscIndex(await readEntry(zip,arsc)),out=new Map();
+  if(!man||!arsc)return{files:[],adaptive:[]};
+  const info=processManifest(await readEntry(zip,man)).info,idx=arscIndex(await readEntry(zip,arsc)),out=new Map(),adaptive=new Set();
   async function walk(id,role,depth){
     if(depth>4)return;
     for(const x of idx.get(id)||[]){
       if(x.t===1){await walk(x.v>>>0,role,depth+1);continue}
       const f=x.v,e=zip.byName.get(f);if(!e)continue;
-      if(/\.xml$/i.test(f)){for(const r of xmlRefs(await readEntry(zip,e)))await walk(r,role,depth+1)}
+      if(/\.xml$/i.test(f)){const xu=await readEntry(zip,e);if(role==='icon'&&depth===0&&parsePool(xu,8).strs.includes('adaptive-icon'))adaptive.add(f);for(const r of xmlRefs(xu))await walk(r,role,depth+1)}
       else if(!out.has(f)||(role==='banner'&&out.get(f)!=='banner'))out.set(f,role);
     }
   }
   for(const r of info.refs)await walk(r.id,r.role,0);
-  return[...out].map(([name,role])=>({name,role}));
+  return{files:[...out].map(([name,role])=>({name,role})),adaptive:[...adaptive]};
 }
 async function detectIcons(zip){
   try{
-    const items=[];
-    for(const b of await brandFiles(zip)){
+    const items=[],bf=await brandFiles(zip);
+    for(const b of bf.files){
       const s=imageSize(await readEntry(zip,zip.byName.get(b.name)));if(!s)continue;
       items.push({name:b.name,w:s.w,h:s.h,role:b.role==='banner'?'banner':b.role==='logo'?'logo':'icon',trusted:true});
     }
-    if(items.length)return{items,checked:true};
+    if(items.length)return{items,checked:true,adaptive:bf.adaptive};
   }catch(e){}
   const pick=[],fallback=[];
   for(const e of zip.entries){
@@ -346,12 +346,19 @@ async function buildApk(cfg,log,prog){
   const man=processManifest(await readEntry(zip,mEntry),cfg.manifest);
   repl.set('AndroidManifest.xml',{u8:man.out,compress:true});
   const aEntry=zip.byName.get('resources.arsc');
+  let aU8=null;
   if(aEntry&&cfg.newName&&cfg.oldName&&cfg.newName!==cfg.oldName){
     log('App-Name wird in den Ressourcen geändert');
     const r=editArsc(await readEntry(zip,aEntry),cfg.oldName,cfg.newName);
     log(r.count+' Stelle(n) mit „'+cfg.oldName+'“ ersetzt');
-    repl.set('resources.arsc',{u8:r.u8,compress:false});
+    aU8=r.u8;
   }
+  if(aEntry&&cfg.arscSwap&&Object.keys(cfg.arscSwap).length){
+    let cur=aU8||await readEntry(zip,aEntry),n=0;
+    for(const[from,to]of Object.entries(cfg.arscSwap)){const r=editArsc(cur,from,to);cur=r.u8;n+=r.count}
+    log('Adaptives Icon auf neues Bild umgestellt: '+n);aU8=cur;
+  }
+  if(aU8)repl.set('resources.arsc',{u8:aU8,compress:false});
   if(cfg.defaultSkin){
     let done=false;
     for(const n of['assets/system/settings/settings.xml','assets/system/settings/android.xml']){
@@ -480,7 +487,7 @@ for(const a of cfg.apks){
   if(!a.url){log('Überspringe '+a.abi+' (keine URL)');continue}
   log('\n=== '+a.abi+' ===\nLade Kodi-APK');
   const blob=await getBlob(a.url),zip=await openZip(blob);
-  let icons=[];const replace={};
+  let icons=[],arscSwap=null;const replace={};
   if(have(cfg.icon)||have(cfg.banner)||have(cfg.logo)){
     const d=await detectIcons(zip);
     if(d.checked){
@@ -490,6 +497,8 @@ for(const a of cfg.apks){
         if(have(src))icons.push({...x,src});
       }
     }
+    const sq=icons.filter(x=>x.role==='icon').sort((a,b)=>b.w-a.w)[0];
+    if(sq&&d.adaptive&&d.adaptive.length){arscSwap={};for(const f of d.adaptive)arscSwap[f]=sq.name}
     log('Icons/Banner/Logo: '+icons.length+(icons.length?' ('+icons.map(x=>x.role+' '+x.w+'x'+x.h).join(', ')+')':''));
   }
   const pngJpg=e=>/\.png$/i.test(e.name)?'PNG32':'JPEG';
@@ -505,10 +514,14 @@ for(const a of cfg.apks){
     else if(/^assets\/media\/icon\d+x\d+\.png$/i.test(n)||/^assets\/media\/vendor_icon\.png$/i.test(n)){if(have(cfg.icon))await swap(e,cfg.icon,'Symbol')}
     else if(/^assets\/media\/banner\.png$/i.test(n)){if(have(cfg.banner))await swap(e,cfg.banner,'Banner')}
     else if(/^assets\/media\/vendor_logo\.png$/i.test(n)){if(have(cfg.logo))await swap(e,cfg.logo,'Logo')}
+    else if(have(cfg.splash)&&/^res\/[^/]+\.(png|jpe?g)$/i.test(n)&&e.usize>2000&&e.usize<3000000){
+      const s=imageSize(await readEntry(zip,e));
+      if(s&&s.w>=1280&&s.h>=720&&Math.abs(s.w/s.h-16/9)<0.02)await swap(e,cfg.splash,'Start-Hintergrund');
+    }
   }
   if(media.length)log('Bilder in der App ersetzt: '+media.length+' ('+[...new Set(media)].slice(0,8).join(', ')+')');
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
+    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscSwap,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

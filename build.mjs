@@ -268,6 +268,23 @@ async function buildApk(cfg,log,prog){
     }
     if(!done)log('WARNUNG: Standard-Skin-Eintrag nicht gefunden – Skin ist eingebaut, aber nicht voreingestellt');
   }
+  {
+    const mf=zip.byName.get('assets/system/addon-manifest.xml');
+    if(!mf){if(cfg.addons.length)log('WARNUNG: addon-manifest.xml fehlt – eingebaute Addons werden nicht aktiviert')}
+    else if(cfg.addons.length){
+      let x=td.decode(await readEntry(zip,mf));const add=[];
+      for(const a of cfg.addons){
+        const re=new RegExp('<addon[^>]*>\\s*'+a.id.replace(/\./g,'\\.')+'\\s*</addon>');
+        if(!re.test(x))add.push('  <addon>'+a.id+'</addon>');
+      }
+      if(add.length){
+        if(!x.includes('</addons>'))throw new Error('addon-manifest.xml hat ein unbekanntes Format.');
+        x=x.replace('</addons>',add.join('\n')+'\n</addons>');
+        repl.set('assets/system/addon-manifest.xml',{u8:te.encode(x),compress:true});
+        log(add.length+' Addon(s) im Addon-Manifest aktiviert');
+      }
+    }
+  }
   for(const ic of cfg.icons||[]){
     if(!zip.byName.has(ic.name))continue;
     repl.set(ic.name,{u8:await cfg.makeIcon(ic.w,ic.h),compress:false});
@@ -346,7 +363,7 @@ while(queue.length){
 }
 for(const id of[...extern])if(got.has(id))extern.delete(id);
 if(extern.size)log('HINWEIS: nicht im Repo und nicht in extra/: '+[...extern].join(', '));
-if(!got.has(cfg.defaultSkin))log('WARNUNG: Standard-Skin '+cfg.defaultSkin+' ist nicht unter den Addons.');
+if(cfg.defaultSkin&&!got.has(cfg.defaultSkin))log('WARNUNG: Standard-Skin '+cfg.defaultSkin+' ist nicht unter den Addons.');
 
 function makeIcon(w,h){
   const args=[cfg.icon,'-resize',w+'x'+h+'^','-gravity','center','-extent',w+'x'+h,'PNG32:-'];

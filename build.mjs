@@ -562,7 +562,7 @@ for(const a of cfg.apks){
   const settings={};
   if(cfg.unknownSources!==false)settings['addons.unknownsources']='true';
   if(cfg.german!==false&&got.has('resource.language.de_de')){
-    Object.assign(settings,{'locale.language':'resource.language.de_de','locale.country':'Deutschland','locale.keyboardlayouts':'German QWERTZ','locale.activekeyboardlayout':'German QWERTZ'});
+    Object.assign(settings,{'locale.language':'resource.language.de_de','locale.country':'Deutschland','locale.keyboardlayouts':'German QWERTZ','locale.activekeyboardlayout':'German QWERTZ','locale.audiolanguage':'default','subtitles.languages':'German'});
   }else if(cfg.german!==false)log('HINWEIS: Sprachpaket resource.language.de_de fehlt in extra/ – Deutsch wird nicht voreingestellt');
   Object.assign(settings,cfg.settings||{});
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},

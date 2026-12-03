@@ -21,7 +21,11 @@ a{color:#7fb0ff}details summary{color:var(--mu);font-size:14px;margin-top:12px}
 <div class="card"><h3><b>1</b>Name</h3>
 <label class="f">App-Name</label><input type="text" id="name" value="ITs Possible" maxlength="30">
 <details><summary>Erweitert</summary>
-<label class="f">Paketname (leer = Standard)</label><input type="text" id="pkg" autocapitalize="none" spellcheck="false" placeholder="de.meinname.kodi"></details></div>
+<label class="f">Paketname (leer = Standard)</label><input type="text" id="pkg" autocapitalize="none" spellcheck="false" placeholder="de.meinname.kodi">
+<p class="mute" style="margin:14px 0 0">Eigene Bilder (optional): Link zu einem PNG, JPG oder WebP, höchstens 3 MB, beginnt mit https://. Leer = Standardbild.</p>
+<label class="f">App-Symbol (quadratisch)</label><input type="text" id="iu" autocapitalize="none" spellcheck="false" placeholder="https://…">
+<label class="f">TV-Banner (16:9)</label><input type="text" id="bu" autocapitalize="none" spellcheck="false" placeholder="https://…">
+<label class="f">Startbild</label><input type="text" id="su" autocapitalize="none" spellcheck="false" placeholder="https://…"></details></div>
 
 <div class="card"><h3><b>2</b>Gerät</h3>
 <label class="f">Prozessor</label><select id="abi">
@@ -62,6 +66,7 @@ function render(){
 $('go').onclick=()=>{
   const req={name:$('name').value.trim(),addons:[...document.querySelectorAll('#list input:checked')].map(c=>c.dataset.id),defaultSkin:$('skin').value,abis:{a:['arm64-v8a'],b:['armeabi-v7a'],ab:['arm64-v8a','armeabi-v7a']}[$('abi').value]};
   if($('pkg').value.trim())req.package=$('pkg').value.trim();
+  for(const [i,k] of [['iu','iconUrl'],['bu','bannerUrl'],['su','splashUrl']])if($(i).value.trim())req[k]=$(i).value.trim();
   if(!req.name){alert('Bitte einen App-Namen eingeben.');return}
   const body='Bauauftrag. Bitte unverändert absenden.\n\n```json\n'+JSON.stringify(req)+'\n```\n';
   location.href='https://github.com/'+REPO+'/issues/new?title='+encodeURIComponent('[Build] '+req.name)+'&body='+encodeURIComponent(body);

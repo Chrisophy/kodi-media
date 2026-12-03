@@ -295,7 +295,7 @@ async function brandFiles(zip){
       if(x.t===1){await walk(x.v>>>0,role,depth+1);continue}
       const f=x.v,e=zip.byName.get(f);if(!e)continue;
       if(/\.xml$/i.test(f)){for(const r of xmlRefs(await readEntry(zip,e)))await walk(r,role,depth+1)}
-      else if(!out.has(f))out.set(f,role);
+      else if(!out.has(f)||(role==='banner'&&out.get(f)!=='banner'))out.set(f,role);
     }
   }
   for(const r of info.refs)await walk(r.id,r.role,0);
@@ -406,6 +406,11 @@ async function buildApk(cfg,log,prog){
 const cfg=JSON.parse(fs.readFileSync(process.env.BUILD_CONFIG||'build.json','utf8'));
 const log=m=>console.log(m);
 const GH=process.env.GITHUB_TOKEN;
+for(const k of['icon','banner','splash','logo']){
+  if(cfg[k]&&fs.existsSync(cfg[k]))continue;
+  const f=['png','jpg','jpeg','webp'].map(x=>k+'.'+x).find(x=>fs.existsSync(x));
+  if(f)cfg[k]=f;else delete cfg[k];
+}
 async function getBlob(url){
   if(url.startsWith('file://')){if(!fs.existsSync(new URL(url))){const e=new Error(url+' -> 404');e.status=404;throw e}return fs.openAsBlob(new URL(url))}
   const h={'user-agent':'kodi-build'};
@@ -450,7 +455,7 @@ for(const u of cfg.extraZipUrls||[])await addExtra(await getBlob(u),u);
 while(queue.length){
   const id=queue.shift();if(got.has(id))continue;
   const a=repo.get(id);if(!a){extern.add(id);continue}
-  log('Lade '+id+' '+a.version);
+  log('Lade '+id+' '+a.version+(cfg.addons.includes(id)?'':' (Abhängigkeit)'));
   const zip=await openZip(await fetchAddonZip(id,a.version));got.set(id,{id,zip});
   const e=zip.byName.get(id+'/addon.xml');
   if(e)parseRequires(td.decode(await readEntry(zip,e))).forEach(d=>queue.push(d));
@@ -487,14 +492,21 @@ for(const a of cfg.apks){
     }
     log('Icons/Banner/Logo: '+icons.length+(icons.length?' ('+icons.map(x=>x.role+' '+x.w+'x'+x.h).join(', ')+')':''));
   }
-  if(have(cfg.splash)){
-    for(const e of zip.entries){
-      if(!/^assets\/media\/splash\.(png|jpe?g)$/i.test(e.name))continue;
-      const raw=await readEntry(zip,e),isPng=/\.png$/i.test(e.name),s=isPng?pngSize(raw):jpegSize(raw);
-      if(!s)continue;
-      replace[e.name]=convertImage(cfg.splash,s.w,s.h,isPng?'PNG32':'JPEG');log('Startbild: '+e.name+' '+s.w+'x'+s.h);
-    }
+  const pngJpg=e=>/\.png$/i.test(e.name)?'PNG32':'JPEG';
+  async function swap(e,src,note){
+    const raw=await readEntry(zip,e),s=/\.png$/i.test(e.name)?pngSize(raw):jpegSize(raw);
+    if(!s)return;
+    replace[e.name]=convertImage(src,s.w,s.h,pngJpg(e));media.push(note+' '+s.w+'x'+s.h);
   }
+  const media=[];
+  for(const e of zip.entries){
+    const n=e.name;
+    if(/^assets\/media\/(splash\.(png|jpe?g)|applaunch_screen\.png)$/i.test(n)){if(have(cfg.splash))await swap(e,cfg.splash,'Startbild')}
+    else if(/^assets\/media\/icon\d+x\d+\.png$/i.test(n)||/^assets\/media\/vendor_icon\.png$/i.test(n)){if(have(cfg.icon))await swap(e,cfg.icon,'Symbol')}
+    else if(/^assets\/media\/banner\.png$/i.test(n)){if(have(cfg.banner))await swap(e,cfg.banner,'Banner')}
+    else if(/^assets\/media\/vendor_logo\.png$/i.test(n)){if(have(cfg.logo))await swap(e,cfg.logo,'Logo')}
+  }
+  if(media.length)log('Bilder in der App ersetzt: '+media.length+' ('+[...new Set(media)].slice(0,8).join(', ')+')');
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
     oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';

@@ -2,9 +2,16 @@ import fs from 'node:fs';
 const base=JSON.parse(fs.readFileSync('build.json','utf8'));
 const body=process.env.ISSUE_BODY||'';
 const fail=m=>{fs.writeFileSync('fehler.txt',m);console.error(m);process.exit(1)};
-const mt=body.match(/```json\s*([\s\S]*?)```/);
-if(!mt)fail('Im Ticket wurde kein Bauauftrag gefunden. Bitte die Seite „Kodi Build Bestellung“ benutzen und den vorausgefüllten Text nicht ändern.');
-let req;try{req=JSON.parse(mt[1])}catch(e){fail('Der Bauauftrag ist kein gültiges JSON.')}
+let req;
+if(process.env.STANDARD_FILE){
+  try{req=JSON.parse(fs.readFileSync(process.env.STANDARD_FILE,'utf8'))}catch(e){fail('Die Datei '+process.env.STANDARD_FILE+' ist ungültig.')}
+}else{
+  const mt=body.match(/```json\s*([\s\S]*?)```/);
+  if(!mt)fail('Im Ticket wurde kein Bauauftrag gefunden. Bitte die Seite „Kodi Build Bestellung“ benutzen und den vorausgefüllten Text nicht ändern.');
+  try{req=JSON.parse(mt[1])}catch(e){fail('Der Bauauftrag ist kein gültiges JSON.')}
+}
+let erlaubt=null;
+if(fs.existsSync('addons-erlaubt.json')){try{erlaubt=new Set(JSON.parse(fs.readFileSync('addons-erlaubt.json','utf8')).addons||[])}catch(e){fail('Die Datei addons-erlaubt.json ist ungültig.')}}
 const b=base.repoBase.endsWith('/')?base.repoBase:base.repoBase+'/';
 const r=await fetch(b+'addons.xml');
 if(!r.ok)fail('Die Addon-Liste ist gerade nicht erreichbar ('+r.status+').');
@@ -22,10 +29,10 @@ if(pkg){
 }
 let addons=Array.isArray(req.addons)?req.addons.map(String):[];
 if(addons.length>60)fail('Zu viele Addons gewählt (höchstens 60).');
-const bad=addons.filter(a=>!allowed.has(a));
-if(bad.length)fail('Diese Addons gibt es im Repo nicht: '+bad.slice(0,5).join(', '));
+const bad=addons.filter(a=>!allowed.has(a)||(erlaubt&&!erlaubt.has(a)));
+if(bad.length)fail('Diese Addons sind nicht erlaubt oder gibt es nicht: '+bad.slice(0,5).join(', '));
 let skin=String(req.defaultSkin||'');
-if(skin&&!allowed.has(skin))fail('Der gewählte Standard-Skin existiert nicht.');
+if(skin&&(!allowed.has(skin)||(erlaubt&&!erlaubt.has(skin))))fail('Der gewählte Standard-Skin ist nicht erlaubt.');
 if(skin&&!addons.includes(skin))addons.unshift(skin);
 out.addons=[...new Set(addons)];
 out.defaultSkin=skin;

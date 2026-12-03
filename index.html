@@ -1,22 +1,76 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dein Kodi bauen lassen</title>
+<title>ITs Possible – Kodi für Android</title>
 <style>
-:root{--bg:#0e1116;--card:#171c24;--line:#262d38;--tx:#e8ecf2;--mu:#8b95a5;--ac:#ffb020;--ac2:#2b6cff}
-*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif;padding:16px;max-width:720px}
-h1{font-size:23px;margin:4px 0 2px}h1 span{color:var(--ac)}p.sub{color:var(--mu);margin:0 0 16px;font-size:14px}
+:root{--bg:#0e1116;--card:#171c24;--line:#262d38;--tx:#e8ecf2;--mu:#8b95a5;--ac:#ffb020;--ok:#38c172;--bad:#ff5d5d}
+*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif;padding:16px 16px 40px;max-width:720px}
+h1{font-size:25px;margin:4px 0 2px}h1 span{color:var(--ac)}p.sub{color:var(--mu);margin:0 0 16px;font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:17px}
 .card h3{margin:0 0 10px;font-size:16px}.card h3 b{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--ac);color:#000;font-size:13px;margin-right:8px}
 label.f{display:block;font-size:13px;color:var(--mu);margin:10px 0 3px}
 input[type=text],select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0e1116;color:var(--tx);font:inherit}
 .row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.row input{width:20px;height:20px;margin-top:2px}.row span{flex:1}.row em{display:block;color:var(--mu);font-style:normal;font-size:12px}
-button{border:0;border-radius:10px;padding:12px 16px;font:600 15px system-ui;background:#2a3240;color:#fff;margin:8px 6px 0 0}
-button.big{width:100%;background:var(--ac);color:#000;padding:16px;font-size:17px}
+button,a.btn{display:inline-block;border:0;border-radius:10px;padding:12px 16px;font:600 15px system-ui;background:#2a3240;color:#fff;margin:8px 6px 0 0;text-decoration:none;cursor:pointer}
+button.big,a.btn.big{width:100%;text-align:center;background:var(--ac);color:#000;padding:16px;font-size:17px;margin:8px 0 0}
+a.btn.dl{background:var(--ac);color:#000}
 .mute{color:var(--mu);font-size:14px}.note{border-left:3px solid var(--ac);padding:8px 12px;background:#1d222b;border-radius:6px;font-size:14px;margin-top:10px}
-a{color:#7fb0ff}details summary{color:var(--mu);font-size:14px;margin-top:12px}
+a{color:#7fb0ff}details summary{color:var(--mu);font-size:14px;margin-top:12px;cursor:pointer}
+ol,ul{padding-left:20px;margin:8px 0}li{margin:7px 0;font-size:15px}
+code,.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:#0e1116;border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:block;margin-top:6px;color:#cfd6e2}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:#2a3240;color:var(--mu);margin-left:6px;vertical-align:middle}
+#stat{display:none}#stat.on{display:block}
+#stat.ok{border-color:var(--ok)}#stat.bad{border-color:var(--bad)}
+.bar{height:6px;border-radius:6px;background:#0e1116;overflow:hidden;margin-top:10px;display:none}
+.bar.on{display:block}.bar i{display:block;height:100%;width:35%;background:var(--ac);border-radius:6px;animation:mv 1.6s ease-in-out infinite}
+@keyframes mv{0%{margin-left:-35%}100%{margin-left:100%}}
+.steps{display:flex;gap:6px;margin:10px 0 2px;font-size:12px;color:var(--mu)}.steps div{flex:1;text-align:center;padding:5px 2px;border-radius:7px;background:#0e1116;border:1px solid var(--line)}
+.steps div.on{color:#000;background:var(--ac);border-color:var(--ac);font-weight:600}.steps div.done{color:var(--ok);border-color:var(--ok)}
+.hide{display:none}
 </style></head><body>
-<h1>Dein Kodi <span>bauen lassen</span></h1>
-<p class="sub">Auswählen, ein Klick, nach wenigen Minuten gibt es deine fertige APK zum Download. Es wird in der Cloud gebaut, dein Handy wird nicht belastet.</p>
+
+<h1>ITs <span>Possible</span> Kodi</h1>
+<p class="sub">Kodi für Android, komplett auf Deutsch, mit unseren Addons. Sofort herunterladen oder dir deine eigene Version bauen lassen. Alles auf dieser Seite.</p>
+
+<div class="card" id="stat">
+  <h2 id="stT">Dein Auftrag</h2>
+  <div class="steps" id="stSteps"><div id="s1">Ticket</div><div id="s2">Bauen</div><div id="s3">Fertig</div></div>
+  <div class="bar" id="stBar"><i></i></div>
+  <p class="mute" id="stX" style="margin:10px 0 0"></p>
+  <div id="stL"></div>
+  <button type="button" id="stNew" class="hide">Neuen Auftrag starten</button>
+</div>
+
+<div class="card">
+  <h2>1 · Sofort-Download <span class="pill" id="sdInfo"></span></h2>
+  <p class="mute" id="sdTxt" style="margin-top:0">Lade Standard-APK …</p>
+  <div id="sdBtns"></div>
+  <div id="sdLink" class="hide"></div>
+  <p class="mute" style="margin:10px 0 0">Enthält unseren Skin, das Werkzeug und die Web-Fernbedienung. Deutsch, QWERTZ-Tastatur und „Unbekannte Quellen“ sind schon eingestellt.</p>
+  <p class="mute" style="margin:8px 0 0">Prozessor: <b>64 Bit</b> für fast alle Handys und Tablets. <b>32 Bit</b> für ältere Geräte und die meisten Fire-TV-Sticks. Im Zweifel 32 Bit nehmen.</p>
+</div>
+
+<div class="card">
+  <h2>2 · So installierst du die App</h2>
+  <ol>
+    <li>APK herunterladen. Fragt der Browser, ob die Datei sicher ist, auf <b>Trotzdem behalten</b> tippen.</li>
+    <li>Datei öffnen. Android fragt, ob dieser Quelle die Installation erlaubt ist: <b>Einstellungen</b> öffnen und <b>Aus dieser Quelle zulassen</b> einschalten, dann zurück.</li>
+    <li>Meldet <b>Google Play Protect</b> eine unbekannte App: auf <b>Mehr Details</b> und dann <b>Trotzdem installieren</b> tippen. Alternativ <b>App scannen</b>. Die App ist nur nicht über den Play Store signiert.</li>
+    <li>Kommt <b>„App nicht installiert“</b> oder ein Konflikt: eine alte Kodi- oder ITs-Possible-Version vorher deinstallieren und noch einmal installieren. Daten der alten App gehen dabei verloren.</li>
+    <li>Beim ersten Start den <b>Zugriff auf Dateien und Medien erlauben</b>. Sonst kann Kodi nichts abspielen und keine Einstellungen speichern.</li>
+  </ol>
+  <details><summary>Fire TV, Android TV und Boxen</summary>
+    <ol>
+      <li>Die kostenlose App <b>Downloader</b> installieren (Fire TV: im Amazon-Store suchen, Android TV: im Play Store).</li>
+      <li>Fire TV: <b>Einstellungen · Mein Fire TV · Entwickleroptionen · Apps aus unbekannten Quellen</b> für Downloader erlauben. Android TV: beim ersten Öffnen der APK die Installation für Downloader zulassen.</li>
+      <li>In Downloader den Link zur APK eingeben (siehe unter „Sofort-Download“) und installieren.</li>
+      <li>Für Fire-TV-Sticks die <b>32-Bit-Version</b> wählen, falls die 64-Bit-Version nicht startet.</li>
+    </ol>
+  </details>
+</div>
+
+<div class="card"><h2>3 · Eigene APK bauen lassen</h2>
+<p class="mute" style="margin:0">Du wählst Name und Addons, gebaut wird in der Cloud. Du brauchst nur ein kostenloses GitHub-Konto. Es stehen nur Addons aus unserem Team zur Auswahl.</p></div>
 
 <div class="card"><h3><b>1</b>Name</h3>
 <label class="f">App-Name</label><input type="text" id="name" value="ITs Possible" maxlength="30">
@@ -29,8 +83,8 @@ a{color:#7fb0ff}details summary{color:var(--mu);font-size:14px;margin-top:12px}
 
 <div class="card"><h3><b>2</b>Gerät</h3>
 <label class="f">Prozessor</label><select id="abi">
-<option value="a">64 Bit (fast alle Handys, Fire TV Stick 4K, Android TV)</option>
-<option value="b">32 Bit (ältere Fire TV Sticks und Boxen)</option>
+<option value="a">64 Bit (fast alle Handys und Tablets)</option>
+<option value="b">32 Bit (ältere Geräte, die meisten Fire-TV-Sticks)</option>
 <option value="ab">Beide Versionen</option></select></div>
 
 <div class="card"><h3><b>3</b>Addons</h3>
@@ -40,39 +94,151 @@ a{color:#7fb0ff}details summary{color:var(--mu);font-size:14px;margin-top:12px}
 <label class="f">Standard-Skin beim ersten Start</label><select id="skin"></select></div>
 
 <button class="big" id="go">APK bauen lassen</button>
-<div class="note">Du landest bei GitHub auf einem vorausgefüllten Ticket. Dort einfach <b>Create</b> bzw. <b>Submit new issue</b> drücken. Dafür brauchst du ein kostenloses GitHub-Konto. Die Antwort mit dem Download-Link kommt in dasselbe Ticket, meist nach 3 bis 8 Minuten. Den vorausgefüllten Text bitte nicht ändern.</div>
+<div class="note">GitHub öffnet sich mit einem vorausgefüllten Ticket. Dort <b>Submit new issue</b> drücken, Text und Titel nicht ändern. Danach zurück auf diese Seite: Der Status erscheint oben von selbst und der Download-Link auch, meist nach 3 bis 10 Minuten.</div>
 
 <script>
-const REPO='Chrisophy/kodi-media',BASE='https://mr-evil1.github.io/kodi-media-repo/',PRE=[];
-const $=i=>document.getElementById(i);let ADD=[];
+const REPO='Chrisophy/kodi-media',API='https://api.github.com/repos/'+REPO,BASE='https://mr-evil1.github.io/kodi-media-repo/',PRE=[],KEY='its-possible-auftrag-v1';
+const $=i=>document.getElementById(i);
+let ADD=[];
+
+function mb(n){return (n/1048576).toFixed(0)+' MB'}
+function abiName(n){return /arm64/i.test(n)?'64 Bit':/armeabi|v7a/i.test(n)?'32 Bit':'APK'}
+function dlButton(a,cls){const e=document.createElement('a');e.className='btn '+(cls||'dl');e.href=a.browser_download_url;e.setAttribute('download','');e.textContent=abiName(a.name)+' herunterladen ('+mb(a.size)+')';return e}
+function fmtDate(s){try{return new Date(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}catch(e){return ''}}
+
+async function loadStandard(){
+  try{
+    const r=await fetch(API+'/releases/tags/standard',{cache:'no-cache'});
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    const as=(j.assets||[]).filter(a=>/\.apk$/i.test(a.name)).sort((a,b)=>(abiName(a.name)==='64 Bit'?0:1)-(abiName(b.name)==='64 Bit'?0:1));
+    if(!as.length)throw 0;
+    $('sdTxt').textContent='Fertig gebaut und signiert. Einfach herunterladen und installieren.';
+    $('sdInfo').textContent='Stand '+fmtDate(j.published_at||j.created_at);
+    const box=$('sdBtns');box.textContent='';
+    for(const a of as)box.appendChild(dlButton(a));
+    const l=$('sdLink');l.classList.remove('hide');l.textContent='';
+    const p=document.createElement('p');p.className='mute';p.style.margin='12px 0 0';p.textContent='Link für Downloader (Fire TV, Android TV):';l.appendChild(p);
+    for(const a of as){const c=document.createElement('code');c.textContent=abiName(a.name)+': '+a.browser_download_url;l.appendChild(c)}
+  }catch(e){
+    $('sdTxt').textContent='Die Standard-APK ist gerade nicht verfügbar. Sie wird automatisch erstellt. Schau später noch einmal vorbei oder bestelle unten deine eigene APK.';
+  }
+}
+
 function render(){
   $('list').innerHTML='';$('skin').innerHTML='<option value="">Kodi-Standard (Estuary)</option>';
   for(const a of ADD){
-    if(a.id.startsWith('script.module.'))continue;
     const l=document.createElement('label');l.className='row';
-    l.innerHTML='<input type="checkbox" data-id="">'+'<span></span>';
-    const cb=l.firstChild;cb.dataset.id=a.id;cb.checked=PRE.includes(a.id);
-    l.lastChild.innerHTML='<b></b><em></em>';l.lastChild.firstChild.textContent=a.name;l.lastChild.lastChild.textContent=a.id+' · '+a.version;
-    $('list').appendChild(l);
+    const cb=document.createElement('input');cb.type='checkbox';cb.dataset.id=a.id;cb.checked=PRE.includes(a.id);
+    const sp=document.createElement('span'),b=document.createElement('b'),em=document.createElement('em');
+    b.textContent=a.name;em.textContent=a.id+' · '+a.version;sp.appendChild(b);sp.appendChild(em);
+    l.appendChild(cb);l.appendChild(sp);$('list').appendChild(l);
     if(a.id.startsWith('skin.')){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;$('skin').appendChild(o)}
   }
 }
-(async()=>{
+async function loadAddons(){
   try{
-    const r=await fetch(BASE+'addons.xml',{cache:'no-store'});if(!r.ok)throw 0;
-    const d=new DOMParser().parseFromString(await r.text(),'text/xml');
-    ADD=[...d.documentElement.children].filter(e=>e.tagName==='addon'&&e.getAttribute('id')).map(e=>({id:e.getAttribute('id'),name:(e.getAttribute('name')||e.getAttribute('id')).replace(/\[\/?(COLOR[^\]]*|B|I|CR|LIGHT|UPPERCASE|LOWERCASE)\]/gi,'').trim()||e.getAttribute('id'),version:e.getAttribute('version')||''}));
-    $('st').textContent=ADD.filter(a=>!a.id.startsWith('script.module.')).length+' Addons verfügbar. Es ist nichts vorausgewählt. Die nötigen Hilfsbibliotheken werden automatisch ergänzt.';render();
+    const [r1,r2]=await Promise.all([fetch('addons-erlaubt.json',{cache:'no-store'}),fetch(BASE+'addons.xml',{cache:'no-store'})]);
+    if(!r1.ok||!r2.ok)throw 0;
+    const ok=new Set((await r1.json()).addons||[]);
+    const d=new DOMParser().parseFromString(await r2.text(),'text/xml');
+    ADD=[...d.documentElement.children].filter(e=>e.tagName==='addon'&&ok.has(e.getAttribute('id'))&&!e.getAttribute('id').startsWith('script.module.'))
+      .map(e=>({id:e.getAttribute('id'),name:(e.getAttribute('name')||e.getAttribute('id')).replace(/\[\/?(COLOR[^\]]*|B|I|CR|LIGHT|UPPERCASE|LOWERCASE)\]/gi,'').trim()||e.getAttribute('id'),version:e.getAttribute('version')||''}))
+      .filter((a,i,arr)=>arr.findIndex(x=>x.id===a.id)===i).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+    if(!ADD.length)throw 0;
+    $('st').textContent=ADD.length+' Addons aus unserem Team. Es ist nichts vorausgewählt. Nötige Hilfsbibliotheken werden automatisch ergänzt.';render();
   }catch(e){$('st').textContent='Die Addon-Liste konnte nicht geladen werden. Bitte später noch einmal versuchen.'}
-})();
+}
+
 $('none').onclick=()=>document.querySelectorAll('#list input').forEach(c=>c.checked=false);
 $('all').onclick=()=>document.querySelectorAll('#list input').forEach(c=>c.checked=true);
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function save(o){try{o?localStorage.setItem(KEY,JSON.stringify(o)):localStorage.removeItem(KEY)}catch(e){}}
+
+function setStat(kind,title,text,step,links,bar){
+  const s=$('stat');s.className='card on'+(kind==='ok'?' ok':kind==='bad'?' bad':'');
+  $('stT').textContent=title;$('stX').textContent=text||'';
+  const order=['s1','s2','s3'];
+  order.forEach((id,i)=>{const e=$(id);e.className=i+1<step?'done':i+1===step?'on':''});
+  if(kind==='ok')order.forEach(id=>$(id).className='done');
+  $('stBar').className='bar'+(bar?' on':'');
+  const L=$('stL');L.textContent='';
+  for(const n of(links||[]))L.appendChild(n);
+  $('stNew').className=(kind==='ok'||kind==='bad'||kind==='stop')?'':'hide';
+}
+function linkBtn(txt,href,cls){const a=document.createElement('a');a.className='btn '+(cls||'');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=txt;return a}
+
+let timer=null;
+function stopPoll(){if(timer){clearTimeout(timer);timer=null}}
+function later(ms){stopPoll();timer=setTimeout(poll,ms)}
+function ticketUrl(o){return 'https://github.com/'+REPO+'/issues/new?title='+encodeURIComponent(o.title)+'&body='+encodeURIComponent(o.body)}
+
+async function poll(){
+  const o=load();if(!o){stopPoll();$('stat').className='card';return}
+  const age=Date.now()-o.t;
+  if(age>24*3600e3){save(null);$('stat').className='card';return}
+  let r;
+  try{r=await fetch(API+'/issues?state=all&per_page=30',{cache:'no-cache'})}catch(e){setStat('wait','Keine Verbindung','Ich versuche es gleich noch einmal.',o.num?2:1,[],true);return later(20000)}
+  if(r.status===403||r.status===429){setStat('wait','GitHub bremst gerade','Zu viele Abfragen. Ich prüfe in ein paar Minuten automatisch weiter.',o.num?2:1,[],true);return later(300000)}
+  if(!r.ok){setStat('wait','GitHub antwortet nicht','Ich versuche es gleich noch einmal.',o.num?2:1,[],true);return later(30000)}
+  const list=await r.json();
+  const it=(Array.isArray(list)?list:[]).find(i=>!i.pull_request&&String(i.title).includes(o.code));
+  if(!it){
+    if(age>30*60e3){
+      setStat('stop','Ticket nicht gefunden','Es wurde kein Ticket mit deinem Code gefunden. Vielleicht wurde es bei GitHub nicht abgeschickt.',1,[linkBtn('Ticket noch einmal öffnen',ticketUrl(o),'dl')]);
+      const b=document.createElement('button');b.textContent='Jetzt prüfen';b.onclick=()=>{o.t=Date.now();save(o);poll()};$('stL').appendChild(b);return;
+    }
+    setStat('wait','Warte auf dein Ticket','Bei GitHub musst du noch „Submit new issue“ drücken. Danach geht es hier automatisch weiter.',1,[linkBtn('GitHub-Ticket öffnen',ticketUrl(o),'dl')],true);
+    return later(20000);
+  }
+  if(!o.num){o.num=it.number;save(o)}
+  const tl=linkBtn('Ticket ansehen',it.html_url);
+  if(it.state==='open'){
+    const min=Math.max(0,Math.round((Date.now()-new Date(it.created_at))/60000));
+    if(min>60){setStat('bad','Der Build hängt','Das dauert ungewöhnlich lange. Im Ticket steht mehr.',2,[tl]);return stopPoll()}
+    setStat('wait','Deine APK wird gebaut','Seit etwa '+min+' Min. Das dauert meist 3 bis 10 Minuten. Du kannst die Seite offen lassen oder später wiederkommen.',2,[tl],true);
+    return later(20000);
+  }
+  if(it.state_reason==='not_planned'){
+    setStat('bad','Der Build ist fehlgeschlagen','Der Grund steht im Ticket.',2,[linkBtn('Grund im Ticket lesen',it.html_url,'dl')]);return stopPoll();
+  }
+  try{
+    const rr=await fetch(API+'/releases/tags/anfrage-'+it.number,{cache:'no-cache'});
+    if(!rr.ok)throw 0;
+    const j=await rr.json();
+    const as=(j.assets||[]).filter(a=>/\.apk$/i.test(a.name));
+    if(!as.length)throw 0;
+    setStat('ok','Fertig: '+o.name,'Hier ist deine APK. Die Anleitung zum Installieren steht weiter oben.',3,as.map(a=>dlButton(a)));
+    stopPoll();
+  }catch(e){
+    o.miss=(o.miss||0)+1;save(o);
+    if(o.miss>4){setStat('bad','Download nicht gefunden','Der Build ist beendet, aber die Datei fehlt. Im Ticket steht mehr.',3,[tl]);return stopPoll()}
+    setStat('wait','Fast fertig','Die Datei wird gerade bereitgestellt.',3,[tl],true);later(15000);
+  }
+}
+
+$('stNew').onclick=()=>{save(null);stopPoll();$('stat').className='card';scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
+
 $('go').onclick=()=>{
-  const req={name:$('name').value.trim(),addons:[...document.querySelectorAll('#list input:checked')].map(c=>c.dataset.id),defaultSkin:$('skin').value,abis:{a:['arm64-v8a'],b:['armeabi-v7a'],ab:['arm64-v8a','armeabi-v7a']}[$('abi').value]};
+  const name=$('name').value.trim();
+  if(!name){alert('Bitte einen App-Namen eingeben.');return}
+  if(name.length>30||!/^[\p{L}\p{N} ._-]+$/u.test(name)){alert('Der App-Name darf höchstens 30 Zeichen haben und nur Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich und Unterstrich enthalten.');return}
+  const req={name,addons:[...document.querySelectorAll('#list input:checked')].map(c=>c.dataset.id),defaultSkin:$('skin').value,abis:{a:['arm64-v8a'],b:['armeabi-v7a'],ab:['arm64-v8a','armeabi-v7a']}[$('abi').value]};
   if($('pkg').value.trim())req.package=$('pkg').value.trim();
   for(const [i,k] of [['iu','iconUrl'],['bu','bannerUrl'],['su','splashUrl']])if($(i).value.trim())req[k]=$(i).value.trim();
-  if(!req.name){alert('Bitte einen App-Namen eingeben.');return}
-  const body='Bauauftrag. Bitte unverändert absenden.\n\n```json\n'+JSON.stringify(req)+'\n```\n';
-  location.href='https://github.com/'+REPO+'/issues/new?title='+encodeURIComponent('[Build] '+req.name)+'&body='+encodeURIComponent(body);
+  const al='abcdefghjkmnpqrstuvwxyz23456789';
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>al[b%al.length]).join('');
+  const o={code,name,t:Date.now(),title:'[Build] '+name+' · '+code,body:'Bauauftrag. Bitte unverändert absenden.\n\n```json\n'+JSON.stringify(req)+'\n```\n'};
+  save(o);
+  const w=window.open(ticketUrl(o),'_blank');
+  if(!w){location.href=ticketUrl(o);return}
+  setStat('wait','Warte auf dein Ticket','Bei GitHub musst du noch „Submit new issue“ drücken. Danach geht es hier automatisch weiter.',1,[linkBtn('GitHub-Ticket öffnen',ticketUrl(o),'dl')],true);
+  scrollTo({top:0,behavior:'smooth'});
+  later(15000);
 };
+
+loadStandard();loadAddons();
+if(load())poll();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&load()&&$('stat').classList.contains('on')&&!/ok|bad/.test($('stat').className))poll()});
 </script></body></html>

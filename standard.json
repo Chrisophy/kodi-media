@@ -1,0 +1,13 @@
+{
+ "name": "ITs Possible",
+ "defaultSkin": "skin.its.possible",
+ "addons": [
+  "skin.its.possible",
+  "script.itspossible.tool",
+  "repository.kodi.media"
+ ],
+ "abis": [
+  "arm64-v8a",
+  "armeabi-v7a"
+ ]
+}

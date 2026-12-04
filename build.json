@@ -1,18 +1,22 @@
 {
   "name": "ITs Possible",
   "oldName": "Kodi",
-  "package": "de.itpossible.media",
+  "package": "de.itspossible.media",
   "versionName": "2026.12.03",
   "versionCode": 2026120301,
   "icon": "icon.png",
   "repoBase": "https://mr-evil1.github.io/kodi-media-repo/",
-  "defaultSkin": "",
+  "defaultSkin": "skin.its.possible",
   "addons": [
-    "repository.kodi.media"
+    "skin.its.possible",
+    "script.itspossible.tool",
+    "repository.kodi.media",
+    "plugin.program.itspossiblewizard",
+    "service.htmlremote"
   ],
   "extraZipUrls": [],
   "apks": [
-    { "abi": "arm64-v8a", "url": "https://github.com/Chrisophy/kodi-media/releases/download/basis/Kodi-arm64-v8a.apk" },
-    { "abi": "armeabi-v7a", "url": "https://github.com/Chrisophy/kodi-media/releases/download/basis/Kodi-armeabi-v7a.apk" }
+    { "abi": "arm64-v8a", "url": "" },
+    { "abi": "armeabi-v7a", "url": "" }
   ]
 }

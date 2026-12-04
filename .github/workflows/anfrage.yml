@@ -88,7 +88,7 @@ jobs:
       - name: Alte Builds aufraeumen
         run: |
           gh release list --limit 300 --json tagName,createdAt \
-            | jq -r '[.[]|select(.tagName|startswith("anfrage-"))]|sort_by(.createdAt)|reverse|.[30:]|.[].tagName' \
+            | jq -r '[.[]|select(.tagName|startswith("anfrage-"))]|sort_by(.createdAt)|reverse|.[5:]|.[].tagName' \
             | while read -r t; do gh release delete "$t" --cleanup-tag --yes; done
 
       - name: Fehler melden

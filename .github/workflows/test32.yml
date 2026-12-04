@@ -37,7 +37,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          for v in "W1;bilder,einstellungen,addons,ver,label,rechte,provider,prozess;" "W2;bilder,einstellungen,addons,ver,label;de.itspos.app" "W3;bilder,einstellungen,addons,ver,label,provider,prozess;"; do
+          for v in "X1;;org.xbmc.kodi"; do
             IFS=';' read -r n skip pk <<< "$v"
             jq --arg s "$skip" --arg n "$n" --arg p "$pk" '.skip=($s|split(","))|.name=$n|(if $p!="" then .package=$p else . end)|.apks|=map(select(.abi=="armeabi-v7a"))' build-user.json > "build-$n.json"
             BUILD_CONFIG="build-$n.json" node build.mjs
@@ -68,4 +68,4 @@ jobs:
       - name: Test-Release erstellen
         run: |
           gh release delete test32 --cleanup-tag --yes || true
-          gh release create test32 --prerelease --title "Test 32-Bit" --notes "Testvarianten W1 bis W3, nur zum Eingrenzen des 32-Bit-Absturzes." out/*.apk
+          gh release create test32 --prerelease --title "Test 32-Bit" --notes "Testvariante X1: vollständiger 32-Bit-Build mit dem Original-Paketnamen org.xbmc.kodi." out/*.apk

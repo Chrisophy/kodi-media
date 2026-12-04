@@ -13,7 +13,6 @@
     "plugin.video.gitplayger",
     "plugin.video.iptvmaster",
     "plugin.video.kidstube",
-    "plugin.video.tube8porn",
     "plugin.video.kodi.newpipe",
     "plugin.video.megakino",
     "plugin.video.moviescout",
@@ -24,6 +23,7 @@
     "plugin.video.plutotv",
     "plugin.video.rtlplus",
     "plugin.video.telegramscraper",
+    "plugin.video.tube8porn",
     "plugin.video.vodkool",
     "plugin.video.vav",
     "plugin.video.werwirdmillionaer",
@@ -31,6 +31,7 @@
     "script.itspossible.tool",
     "script.unlock.moviescout",
     "service.htmlremote",
-    "skin.its.possible"
+    "skin.its.possible",
+    "script.module.unlock"
   ]
 }

@@ -376,7 +376,7 @@ async function buildApk(cfg,log,prog){
   if(!mEntry)throw new Error('AndroidManifest.xml fehlt.');
   log('Manifest wird bearbeitet');
   const man=processManifest(await readEntry(zip,mEntry),cfg.manifest);
-  repl.set('AndroidManifest.xml',{u8:man.out,compress:true});
+  if(man.out)repl.set('AndroidManifest.xml',{u8:man.out,compress:true});
   const aEntry=zip.byName.get('resources.arsc');
   let aU8=null;
   if(aEntry&&cfg.newName&&cfg.oldName&&cfg.newName!==cfg.oldName){
@@ -662,8 +662,10 @@ for(const a of cfg.apks){
     if(mode!==null)settings['screensaver.mode']=mode;
   }
   Object.assign(settings,cfg.settings||{});
-  const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:addonsA,icons,replace,arscDrop,settings,extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
+  const SK=new Set(Array.isArray(cfg.skip)?cfg.skip:[]);
+  if(SK.size)log('TESTLAUF: übersprungen wird: '+[...SK].join(', '));
+  const out=await buildApk({zip,manifest:SK.has('paket')?null:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
+    oldName:cfg.oldName||'Kodi',newName:SK.has('paket')?(cfg.oldName||'Kodi'):cfg.name,defaultSkin:SK.has('einstellungen')?'':cfg.defaultSkin,addons:SK.has('addons')?[]:addonsA,icons:SK.has('bilder')?[]:icons,replace:SK.has('bilder')?{}:replace,arscDrop:SK.has('bilder')||SK.has('paket')?null:arscDrop,settings:SK.has('einstellungen')?{}:settings,extraFiles:SK.has('addons')?{}:extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

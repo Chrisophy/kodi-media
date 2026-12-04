@@ -37,7 +37,7 @@ if(skin&&(!allowed.has(skin)||(erlaubt&&!erlaubt.has(skin))))fail('Der gewählte
 if(skin&&!addons.includes(skin))addons.unshift(skin);
 const DESK='plugin.video.kodidesktop';
 addons=addons.filter(a=>a!==DESK);
-if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false}else{delete out.desktop}
+if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false;const ST=['Ubuntu','Windows','Bunt','Dunkel'],st=String(req.desktopStyle||'');if(ST.includes(st))out.desktopStyle=st;else delete out.desktopStyle}else{delete out.desktop;delete out.desktopStyle}
 out.addons=[...new Set(addons)];
 out.defaultSkin=skin;
 const want=Array.isArray(req.abis)&&req.abis.length?req.abis.filter(x=>['arm64-v8a','armeabi-v7a'].includes(x)):['arm64-v8a'];

@@ -562,8 +562,8 @@ if(cfg.desktop){
   else{
     const skip=/^(script\.(module|service|skin|common|kodi)\.|repository\.|resource\.|skin\.|service\.)/;
     const items=cfg.addons.filter(id=>id!==DESK&&!skip.test(id)&&got.has(id)).map(id=>({id}));
-    extraFiles['assets/addons/'+DESK+'/desk_seed.json']=JSON.stringify({v:1,autostart:cfg.desktopAutostart!==false,items});
-    log('Desktop: '+items.length+' Symbole vorbereitet'+(cfg.desktopAutostart!==false?', Autostart an':''));
+    extraFiles['assets/addons/'+DESK+'/desk_seed.json']=JSON.stringify({v:1,autostart:cfg.desktopAutostart!==false,style:cfg.desktopStyle||'',items});
+    log('Desktop: '+items.length+' Symbole vorbereitet'+(cfg.desktopAutostart!==false?', Autostart an':'')+(cfg.desktopStyle?', Design '+cfg.desktopStyle:''));
   }
 }
 

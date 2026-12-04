@@ -377,6 +377,19 @@ async function buildApk(cfg,log,prog){
   log('Manifest wird bearbeitet');
   const man=processManifest(await readEntry(zip,mEntry),cfg.manifest);
   if(man.out)repl.set('AndroidManifest.xml',{u8:man.out,compress:true});
+  if(cfg.libPatch&&man.out&&cfg.manifest&&cfg.manifest.package){
+    const from=man.info.package,to=cfg.manifest.package,te2=new TextEncoder();
+    if(to.length>from.length||to===from)log('WARNUNG: libPatch braucht einen anderen, höchstens gleich langen Paketnamen');
+    else for(const e of zip.entries){
+      if(!/^lib\/[^/]+\/libkodi\.so$/.test(e.name))continue;
+      const u=(await readEntry(zip,e)).slice(),buf=Buffer.from(u.buffer,u.byteOffset,u.length),a1=Buffer.from(from+'\0'),b1=Buffer.alloc(a1.length);
+      te2.encodeInto(to,b1);
+      let n=0,i=buf.indexOf(a1);
+      while(i>=0){b1.copy(buf,i);n++;i=buf.indexOf(a1,i+a1.length)}
+      log('Bibliothek '+e.name+': Paketname '+n+'x ersetzt');
+      if(n)repl.set(e.name,{u8:u,compress:true});
+    }
+  }
   const aEntry=zip.byName.get('resources.arsc');
   let aU8=null;
   if(aEntry&&cfg.newName&&cfg.oldName&&cfg.newName!==cfg.oldName){
@@ -666,9 +679,9 @@ for(const a of cfg.apks){
   if(SK.size)log('TESTLAUF: übersprungen wird: '+[...SK].join(', '));
   const noPkg=SK.has('paket')||SK.has('pkg'),noVer=SK.has('paket')||SK.has('ver'),noLbl=SK.has('paket')||SK.has('label');
   const mo={};
-  if(!noPkg){mo.package=a.abi==='armeabi-v7a'?'org.xbmc.kodi':cfg.package;if(a.abi==='armeabi-v7a'&&cfg.package!=='org.xbmc.kodi')log('32-Bit: Paketname bleibt org.xbmc.kodi (ein anderer Name lässt die 32-Bit-App abstürzen)');if(SK.has('rechte'))mo.keepPerm=true;if(SK.has('provider'))mo.keepAuth=true;if(SK.has('prozess'))mo.keepProc=true}
+  if(!noPkg){const fix32=a.abi==='armeabi-v7a'&&!cfg.freiesPaket;mo.package=fix32?'org.xbmc.kodi':cfg.package;if(fix32&&cfg.package!=='org.xbmc.kodi')log('32-Bit: Paketname bleibt org.xbmc.kodi (ein anderer Name lässt die 32-Bit-App abstürzen)');if(SK.has('rechte'))mo.keepPerm=true;if(SK.has('provider'))mo.keepAuth=true;if(SK.has('prozess'))mo.keepProc=true}
   if(!noVer){mo.versionName=cfg.versionName;mo.versionCode=cfg.versionCode}
-  const out=await buildApk({zip,manifest:Object.keys(mo).length?mo:null,
+  const out=await buildApk({zip,libPatch:!!cfg.libPatch,manifest:Object.keys(mo).length?mo:null,
     oldName:cfg.oldName||'Kodi',newName:noLbl?(cfg.oldName||'Kodi'):cfg.name,defaultSkin:SK.has('einstellungen')?'':cfg.defaultSkin,addons:SK.has('addons')?[]:addonsA,icons:SK.has('bilder')?[]:icons,replace:SK.has('bilder')?{}:replace,arscDrop:SK.has('bilder')||SK.has('paket')?null:arscDrop,settings:SK.has('einstellungen')?{}:settings,extraFiles:SK.has('addons')?{}:extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;

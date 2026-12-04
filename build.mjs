@@ -602,6 +602,16 @@ for(const a of cfg.apks){
   if(!a.url){log('Überspringe '+a.abi+' (keine URL)');continue}
   log('\n=== '+a.abi+' ===\nLade Kodi-APK');
   const blob=await getBlob(a.url),zip=await openZip(blob);
+  {
+    const ve=zip.entries.find(x=>x.name==='assets/addons/xbmc.addon/addon.xml');
+    const vm=ve?/<addon[^>]*\sversion="([^"]+)"/.exec(new TextDecoder().decode(await readEntry(zip,ve))):null;
+    const kv=vm?vm[1]:'unbekannt';
+    const libs=zip.entries.filter(x=>/^lib\/[^/]+\/libkodi\.so$/.test(x.name)).map(x=>x.name.split('/')[1]);
+    log('Kodi-Basis: Version '+kv+', Bibliotheken: '+(libs.join(', ')||'keine libkodi.so gefunden'));
+    if(!libs.includes(a.abi))log('WARNUNG: Diese APK enthält keine libkodi.so für '+a.abi+'. Das ist die falsche Basis-APK.');
+    if(globalThis.__kv&&globalThis.__kv!==kv)log('WARNUNG: Die Kodi-Basis-Versionen der APKs sind verschieden ('+globalThis.__kv+' und '+kv+'). Die Pakete passen dann nicht zusammen.');
+    globalThis.__kv=globalThis.__kv||kv;
+  }
   let icons=[],arscDrop=null;const replace={};
   if(have(cfg.icon)||have(cfg.banner)||have(cfg.logo)){
     const d=await detectIcons(zip);

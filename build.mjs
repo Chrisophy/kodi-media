@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import{execFileSync}from'node:child_process';
 const te=new TextEncoder(),td=new TextDecoder();
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -377,6 +379,7 @@ async function buildApk(cfg,log,prog){
   log('Manifest wird bearbeitet');
   const man=processManifest(await readEntry(zip,mEntry),cfg.manifest);
   if(man.out)repl.set('AndroidManifest.xml',{u8:man.out,compress:true});
+  if(cfg.dexU8)repl.set('classes.dex',{u8:cfg.dexU8,compress:true});
   if(cfg.libPatch&&man.out&&cfg.manifest&&cfg.manifest.package){
     const from=man.info.package,to=cfg.manifest.package,te2=new TextEncoder();
     if(to.length>from.length||to===from)log('WARNUNG: libPatch braucht einen anderen, höchstens gleich langen Paketnamen');
@@ -607,6 +610,38 @@ async function binaerAddon(id,abi){
   }
   throw last||new Error('kein Spiegelserver erreichbar');
 }
+
+function kopiereKlassen(root,pkg){
+  const np=pkg.replace(/\./g,'/'),src=path.join(root,'org/xbmc/kodi');let n=0;
+  const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(f.name.endsWith('.smali')){
+    const rel=path.relative(src,p),t=fs.readFileSync(p,'utf8').split('org/xbmc/kodi').join(np).split('org.xbmc.kodi').join(pkg),q=path.join(root,np,rel);
+    fs.mkdirSync(path.dirname(q),{recursive:true});fs.writeFileSync(q,t);n++}}};
+  walk(src);return n;
+}
+async function klonDex(zip,pkg,log){
+  const e=zip.byName.get('classes.dex');if(!e)throw new Error('classes.dex fehlt');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dexklon-'));
+  let jar=process.env.DEX_JAR;
+  if(!jar||!fs.existsSync(jar)){
+    jar=path.join(dir,'apktool.jar');
+    log('  Lade Apktool für die Klassen-Kopie');
+    fs.writeFileSync(jar,Buffer.from(await(await getBlob('https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar')).arrayBuffer()));
+  }
+  const cls=path.join(dir,'j');fs.mkdirSync(cls);
+  const src=fs.existsSync('tools/Dx.java')?'tools/Dx.java':null;if(!src)throw new Error('tools/Dx.java fehlt');
+  fs.copyFileSync(src,path.join(dir,'Dx.java'));
+  const sh=(args)=>execFileSync('java',['-Xmx2g','-cp',jar+path.delimiter+cls,'Dx',...args],{stdio:'pipe',maxBuffer:1<<28});
+  execFileSync('javac',['-cp',jar,'-d',cls,path.join(dir,'Dx.java')],{stdio:'pipe'});
+  const dex=path.join(dir,'classes.dex'),sm=path.join(dir,'sm'),neu=path.join(dir,'new.dex');
+  fs.writeFileSync(dex,await readEntry(zip,e));
+  sh(['dis',dex,sm]);
+  const n=kopiereKlassen(sm,pkg);if(!n)throw new Error('keine Klassen unter org/xbmc/kodi gefunden');
+  sh(['build',sm,neu]);
+  const u8=new Uint8Array(fs.readFileSync(neu));
+  log('  Klassen kopiert: '+n+' (classes.dex '+(u8.length/1048576).toFixed(1)+' MB)');
+  fs.rmSync(dir,{recursive:true,force:true});
+  return u8;
+}
 const have=f=>f&&fs.existsSync(f);
 fs.mkdirSync('out',{recursive:true});
 const safe=cfg.name.replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'kodi';
@@ -679,9 +714,14 @@ for(const a of cfg.apks){
   if(SK.size)log('TESTLAUF: übersprungen wird: '+[...SK].join(', '));
   const noPkg=SK.has('paket')||SK.has('pkg'),noVer=SK.has('paket')||SK.has('ver'),noLbl=SK.has('paket')||SK.has('label');
   const mo={};
-  if(!noPkg){const fix32=a.abi==='armeabi-v7a'&&!cfg.freiesPaket;mo.package=fix32?'org.xbmc.kodi':cfg.package;if(fix32&&cfg.package!=='org.xbmc.kodi')log('32-Bit: Paketname bleibt org.xbmc.kodi (ein anderer Name lässt die 32-Bit-App abstürzen)');if(SK.has('rechte'))mo.keepPerm=true;if(SK.has('provider'))mo.keepAuth=true;if(SK.has('prozess'))mo.keepProc=true}
+  let pkg=cfg.package,dexU8=null;
+  if(!noPkg&&a.abi==='armeabi-v7a'&&pkg&&pkg!=='org.xbmc.kodi'){
+    try{dexU8=await klonDex(zip,pkg,log);log('32-Bit: Java-Klassen für '+pkg+' kopiert')}
+    catch(e){log('WARNUNG: Klassen-Kopie fehlgeschlagen ('+e.message+'). 32-Bit behält deshalb org.xbmc.kodi.');pkg='org.xbmc.kodi'}
+  }
+  if(!noPkg){mo.package=pkg;if(SK.has('rechte'))mo.keepPerm=true;if(SK.has('provider'))mo.keepAuth=true;if(SK.has('prozess'))mo.keepProc=true}
   if(!noVer){mo.versionName=cfg.versionName;mo.versionCode=cfg.versionCode}
-  const out=await buildApk({zip,libPatch:!!cfg.libPatch,manifest:Object.keys(mo).length?mo:null,
+  const out=await buildApk({zip,dexU8,libPatch:!!cfg.libPatch,manifest:Object.keys(mo).length?mo:null,
     oldName:cfg.oldName||'Kodi',newName:noLbl?(cfg.oldName||'Kodi'):cfg.name,defaultSkin:SK.has('einstellungen')?'':cfg.defaultSkin,addons:SK.has('addons')?[]:addonsA,icons:SK.has('bilder')?[]:icons,replace:SK.has('bilder')?{}:replace,arscDrop:SK.has('bilder')||SK.has('paket')?null:arscDrop,settings:SK.has('einstellungen')?{}:settings,extraFiles:SK.has('addons')?{}:extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;

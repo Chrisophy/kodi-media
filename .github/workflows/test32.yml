@@ -37,10 +37,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          U21="https://mirrors.mit.edu/kodi/releases/android/arm/kodi-21.3-Omega-armeabi-v7a.apk"
-          for v in "R1;bilder,einstellungen,addons,ver,label;de.itspossible.media" "R2;bilder,einstellungen,addons,paket;"; do
-            IFS=';' read -r n skip pk <<< "$v"
-            jq --arg s "$skip" --arg n "$n" --arg p "$pk" --arg u "$U21" '.freiesPaket=true|.skip=($s|split(","))|.name=$n|(if $p!="" then .package=$p else . end)|.apks=[{abi:"armeabi-v7a",url:$u}]' build-user.json > "build-$n.json"
+          B="https://mirrors.mit.edu/kodi/releases/android/arm/kodi-"
+          for v in "S1;21.1;de.itspossible.media" "S2;21.2;de.itspossible.media"; do
+            IFS=';' read -r n ver pk <<< "$v"
+            jq --arg n "$n" --arg p "$pk" --arg u "${B}${ver}-Omega-armeabi-v7a.apk" '.freiesPaket=true|.skip=["bilder","einstellungen","addons","ver","label"]|.name=$n|.package=$p|.apks=[{abi:"armeabi-v7a",url:$u}]' build-user.json > "build-$n.json"
             BUILD_CONFIG="build-$n.json" node build.mjs
           done
 
@@ -69,4 +69,4 @@ jobs:
       - name: Test-Release erstellen
         run: |
           gh release delete test32 --cleanup-tag --yes || true
-          gh release create test32 --prerelease --title "Test 32-Bit" --notes "Testvarianten R1 und R2: Kodi 21.3 (32 Bit), R1 mit Paketname de.itspossible.media, R2 unverändert." out/*.apk
+          gh release create test32 --prerelease --title "Test 32-Bit" --notes "Testvarianten S1 (Kodi 21.1) und S2 (Kodi 21.2), 32 Bit, nur Paketname geaendert." out/*.apk

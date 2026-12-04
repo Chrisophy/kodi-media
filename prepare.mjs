@@ -17,6 +17,8 @@ const r=await fetch(b+'addons.xml');
 if(!r.ok)fail('Die Addon-Liste ist gerade nicht erreichbar ('+r.status+').');
 const allowed=new Set([...(await r.text()).matchAll(/<addon\s[^>]*?\bid="([^"]+)"/g)].map(m=>m[1]));
 const out={...base};
+{const t=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+out.versionName=t.year+'.'+t.month+'.'+t.day;out.versionCode=Number(t.year+t.month+t.day+t.hour)}
 let name=String(req.name||'').trim();
 if(name){
   if(name.length>30||!/^[\p{L}\p{N} ._-]+$/u.test(name))fail('Der App-Name darf höchstens 30 Zeichen haben und nur Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich und Unterstrich enthalten.');

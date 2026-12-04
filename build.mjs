@@ -159,11 +159,11 @@ function processManifest(u8,opts){
           if(classTags.has(tag)&&classAttrs.has(nm)){
             if(sv.startsWith('.'))setStr(a,old+sv);
             else if(!sv.includes('.'))setStr(a,old+'.'+sv);
-          }else if(permTags.has(tag)&&nm==='name'&&sv.startsWith(old+'.')){
+          }else if(!opts.keepPerm&&permTags.has(tag)&&nm==='name'&&sv.startsWith(old+'.')){
             setStr(a,opts.package+sv.slice(old.length));
-          }else if(tag==='provider'&&nm==='authorities'&&sv.includes(old)){
+          }else if(!opts.keepAuth&&tag==='provider'&&nm==='authorities'&&sv.includes(old)){
             setStr(a,sv.split(old).join(opts.package));
-          }else if((nm==='taskAffinity'||nm==='process')&&sv.startsWith(old)){
+          }else if(!opts.keepProc&&(nm==='taskAffinity'||nm==='process')&&sv.startsWith(old)){
             setStr(a,opts.package+sv.slice(old.length));
           }
         }
@@ -666,7 +666,7 @@ for(const a of cfg.apks){
   if(SK.size)log('TESTLAUF: übersprungen wird: '+[...SK].join(', '));
   const noPkg=SK.has('paket')||SK.has('pkg'),noVer=SK.has('paket')||SK.has('ver'),noLbl=SK.has('paket')||SK.has('label');
   const mo={};
-  if(!noPkg)mo.package=cfg.package;
+  if(!noPkg){mo.package=cfg.package;if(SK.has('rechte'))mo.keepPerm=true;if(SK.has('provider'))mo.keepAuth=true;if(SK.has('prozess'))mo.keepProc=true}
   if(!noVer){mo.versionName=cfg.versionName;mo.versionCode=cfg.versionCode}
   const out=await buildApk({zip,manifest:Object.keys(mo).length?mo:null,
     oldName:cfg.oldName||'Kodi',newName:noLbl?(cfg.oldName||'Kodi'):cfg.name,defaultSkin:SK.has('einstellungen')?'':cfg.defaultSkin,addons:SK.has('addons')?[]:addonsA,icons:SK.has('bilder')?[]:icons,replace:SK.has('bilder')?{}:replace,arscDrop:SK.has('bilder')||SK.has('paket')?null:arscDrop,settings:SK.has('einstellungen')?{}:settings,extraFiles:SK.has('addons')?{}:extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});

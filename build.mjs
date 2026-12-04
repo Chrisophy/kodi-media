@@ -575,6 +575,25 @@ function convertImage(src,w,h,fmt){
   }
   throw new Error('ImageMagick fehlt');
 }
+const PLATT={'arm64-v8a':'android-aarch64','armeabi-v7a':'android-armv7'};
+async function binaerAddon(id,abi){
+  const pf=PLATT[abi];if(!pf)throw new Error('ABI '+abi+' wird nicht unterstützt');
+  const hosts=process.env.KODI_MIRROR?[process.env.KODI_MIRROR]:['https://mirrors.kodi.tv/addons/','https://ftp.fau.de/xbmc/addons/'];
+  let last=null;
+  for(const host of hosts){
+    const dir=host+'piers/'+id+(host.startsWith('file://')?'+':'%2B')+pf+'/';
+    try{
+      let names;
+      if(dir.startsWith('file://'))names=fs.readdirSync(new URL(dir));
+      else names=[...td.decode(new Uint8Array(await(await getBlob(dir)).arrayBuffer())).matchAll(/href="([^"]+\.zip)"/g)].map(m=>decodeURIComponent(m[1]).split('/').pop());
+      const zips=names.filter(n=>n.startsWith(id+'-')&&n.endsWith('.zip')).sort((a,b)=>verCmp(a.slice(id.length+1,-4),b.slice(id.length+1,-4)));
+      if(!zips.length)throw new Error('keine ZIP in '+dir);
+      log('  '+id+' ('+pf+'): nehme '+zips.at(-1));
+      return {id,zip:await openZip(await getBlob(dir+encodeURIComponent(zips.at(-1))))};
+    }catch(e){last=e}
+  }
+  throw last||new Error('kein Spiegelserver erreichbar');
+}
 const have=f=>f&&fs.existsSync(f);
 fs.mkdirSync('out',{recursive:true});
 const safe=cfg.name.replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'kodi';
@@ -620,9 +639,21 @@ for(const a of cfg.apks){
   if(cfg.german!==false&&got.has('resource.language.de_de')){
     Object.assign(settings,{'locale.language':'resource.language.de_de','locale.country':'Deutschland','locale.keyboardlayouts':'German QWERTZ','locale.activekeyboardlayout':'German QWERTZ','locale.audiolanguage':'default','subtitles.languages':'German'});
   }else if(cfg.german!==false)log('HINWEIS: Sprachpaket resource.language.de_de fehlt in extra/ – Deutsch wird nicht voreingestellt');
+  if(cfg.guiSounds!==true)settings['audiooutput.guisoundmode']='0';
+  const addonsA=[...got.values()];
+  {
+    const ss=cfg.screensaver||'';let mode=null;
+    if(ss==='asteroids'){
+      try{addonsA.push(await binaerAddon('screensaver.asteroids',a.abi));mode='screensaver.asteroids';log('Bildschirmschoner Asteroids eingebaut')}
+      catch(e){log('WARNUNG: Asteroids konnte nicht geladen werden ('+e.message+'). Es bleibt beim Kodi-Standard.')}
+    }else if(ss==='black')mode='screensaver.xbmc.builtin.black';
+    else if(ss==='dim')mode='screensaver.xbmc.builtin.dim';
+    else if(ss==='aus')mode='';
+    if(mode!==null)settings['screensaver.mode']=mode;
+  }
   Object.assign(settings,cfg.settings||{});
   const out=await buildApk({zip,manifest:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:[...got.values()],icons,replace,arscDrop,settings,extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
+    oldName:cfg.oldName||'Kodi',newName:cfg.name,defaultSkin:cfg.defaultSkin,addons:addonsA,icons,replace,arscDrop,settings,extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

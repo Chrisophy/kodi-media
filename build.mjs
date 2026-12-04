@@ -664,8 +664,12 @@ for(const a of cfg.apks){
   Object.assign(settings,cfg.settings||{});
   const SK=new Set(Array.isArray(cfg.skip)?cfg.skip:[]);
   if(SK.size)log('TESTLAUF: übersprungen wird: '+[...SK].join(', '));
-  const out=await buildApk({zip,manifest:SK.has('paket')?null:{package:cfg.package,versionName:cfg.versionName,versionCode:cfg.versionCode},
-    oldName:cfg.oldName||'Kodi',newName:SK.has('paket')?(cfg.oldName||'Kodi'):cfg.name,defaultSkin:SK.has('einstellungen')?'':cfg.defaultSkin,addons:SK.has('addons')?[]:addonsA,icons:SK.has('bilder')?[]:icons,replace:SK.has('bilder')?{}:replace,arscDrop:SK.has('bilder')||SK.has('paket')?null:arscDrop,settings:SK.has('einstellungen')?{}:settings,extraFiles:SK.has('addons')?{}:extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
+  const noPkg=SK.has('paket')||SK.has('pkg'),noVer=SK.has('paket')||SK.has('ver'),noLbl=SK.has('paket')||SK.has('label');
+  const mo={};
+  if(!noPkg)mo.package=cfg.package;
+  if(!noVer){mo.versionName=cfg.versionName;mo.versionCode=cfg.versionCode}
+  const out=await buildApk({zip,manifest:Object.keys(mo).length?mo:null,
+    oldName:cfg.oldName||'Kodi',newName:noLbl?(cfg.oldName||'Kodi'):cfg.name,defaultSkin:SK.has('einstellungen')?'':cfg.defaultSkin,addons:SK.has('addons')?[]:addonsA,icons:SK.has('bilder')?[]:icons,replace:SK.has('bilder')?{}:replace,arscDrop:SK.has('bilder')||SK.has('paket')?null:arscDrop,settings:SK.has('einstellungen')?{}:settings,extraFiles:SK.has('addons')?{}:extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
   const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }

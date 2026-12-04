@@ -37,10 +37,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          i=0
-          for skip in "paket,bilder,einstellungen,addons" "bilder,einstellungen,addons" "paket,einstellungen,addons" "paket,bilder,addons" "paket,bilder,einstellungen"; do
-            jq --arg s "$skip" --arg n "T$i" '.skip=($s|split(","))|.name=$n|.apks|=map(select(.abi=="armeabi-v7a"))' build-user.json > "build-t$i.json"
-            BUILD_CONFIG="build-t$i.json" node build.mjs
+          i=1
+          for skip in "bilder,einstellungen,addons,ver,label" "bilder,einstellungen,addons,pkg,label" "bilder,einstellungen,addons,pkg,ver"; do
+            jq --arg s "$skip" --arg n "U$i" '.skip=($s|split(","))|.name=$n|.apks|=map(select(.abi=="armeabi-v7a"))' build-user.json > "build-u$i.json"
+            BUILD_CONFIG="build-u$i.json" node build.mjs
             i=$((i+1))
           done
 
@@ -69,4 +69,4 @@ jobs:
       - name: Test-Release erstellen
         run: |
           gh release delete test32 --cleanup-tag --yes || true
-          gh release create test32 --prerelease --title "Test 32-Bit" --notes "Testvarianten T0 bis T4, nur zum Eingrenzen des 32-Bit-Absturzes." out/*.apk
+          gh release create test32 --prerelease --title "Test 32-Bit" --notes "Testvarianten U1 bis U3, nur zum Eingrenzen des 32-Bit-Absturzes." out/*.apk

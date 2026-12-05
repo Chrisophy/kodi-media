@@ -103,7 +103,12 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 <div class="card">
   <h2>1 · Sofort-Download <span class="pill" id="sdInfo"></span></h2>
   <p class="mute" id="sdTxt" style="margin-top:0">Lade Standard-APK …</p>
+  <p class="mute" style="margin:0 0 2px">Kodi 21.3 (stabil), empfohlen</p>
   <div id="sdBtns"></div>
+  <div id="sdPre" class="hide">
+    <p class="mute" style="margin:16px 0 2px">Kodi 22 (Vorabversion). Neuer, aber noch nicht fertig. Sie läuft nicht auf allen Geräten. Wenn sie bei dir nicht startet, nimm Kodi 21.3.</p>
+    <div id="sdBtnsPre"></div>
+  </div>
   <div id="sdLink" class="hide"></div>
   <p class="mute" style="margin:10px 0 0">Enthält unseren ITs Possible Wizard. Deutsch, QWERTZ-Tastatur und „Unbekannte Quellen“ sind schon eingestellt.</p>
   <p class="mute" style="margin:8px 0 0">Prozessor: <b>64 Bit</b> für fast alle Handys und Tablets. <b>32 Bit</b> für ältere Geräte und die meisten Fire-TV-Sticks. Im Zweifel 32 Bit nehmen.</p>
@@ -141,6 +146,9 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 <label class="f">Startbild</label><input type="text" id="su" autocapitalize="none" spellcheck="false" placeholder="https://…"></details></div>
 
 <div class="card"><h3><b>2</b>Gerät</h3>
+<label class="f">Kodi-Version</label><select id="kodi">
+<option value="21">Kodi 21.3, stabil (empfohlen)</option>
+<option value="22">Kodi 22, Vorabversion (läuft nicht auf allen Geräten)</option></select>
 <label class="f">Prozessor</label><select id="abi">
 <option value="a">64 Bit (fast alle Handys und Tablets)</option>
 <option value="b">32 Bit (ältere Geräte, die meisten Fire-TV-Sticks)</option>
@@ -191,15 +199,22 @@ async function loadStandard(){
     const r=await fetch(API+'/releases/tags/standard',{cache:'no-cache'});
     if(!r.ok)throw 0;
     const j=await r.json();
-    const as=(j.assets||[]).filter(a=>/\.apk$/i.test(a.name)).sort((a,b)=>(abiName(a.name)==='64 Bit'?0:1)-(abiName(b.name)==='64 Bit'?0:1));
+    const all=(j.assets||[]).filter(a=>/\.apk$/i.test(a.name)).sort((a,b)=>(abiName(a.name)==='64 Bit'?0:1)-(abiName(b.name)==='64 Bit'?0:1));
+    const as=all.filter(a=>!/-Kodi22-/i.test(a.name)),pre=all.filter(a=>/-Kodi22-/i.test(a.name));
     if(!as.length)throw 0;
     $('sdTxt').textContent='Fertig gebaut und signiert. Einfach herunterladen und installieren.';
     $('sdInfo').textContent='Stand '+fmtDate(j.published_at||j.created_at);
     const box=$('sdBtns');box.textContent='';
     for(const a of as)box.appendChild(dlButton(a));
+    if(pre.length){
+      $('sdPre').classList.remove('hide');
+      const bp=$('sdBtnsPre');bp.textContent='';
+      for(const a of pre)bp.appendChild(dlButton(a,'pre'));
+    }
     const l=$('sdLink');l.classList.remove('hide');l.textContent='';
     const p=document.createElement('p');p.className='mute';p.style.margin='12px 0 0';p.textContent='Link für Downloader (Fire TV, Android TV):';l.appendChild(p);
     for(const a of as){const c=document.createElement('code');c.textContent=abiName(a.name)+': '+a.browser_download_url;l.appendChild(c)}
+    for(const a of pre){const c=document.createElement('code');c.textContent='Kodi 22, '+abiName(a.name)+': '+a.browser_download_url;l.appendChild(c)}
   }catch(e){
     $('sdTxt').textContent='Die Standard-APK ist gerade nicht verfügbar. Sie wird automatisch erstellt. Schau später noch einmal vorbei oder bestelle unten deine eigene APK.';
   }
@@ -306,6 +321,7 @@ $('go').onclick=()=>{
   if(!name){alert('Bitte einen App-Namen eingeben.');return}
   if(name.length>30||!/^[\p{L}\p{N} ._-]+$/u.test(name)){alert('Der App-Name darf höchstens 30 Zeichen haben und nur Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich und Unterstrich enthalten.');return}
   const req={name,addons:[...document.querySelectorAll('#list input:checked')].map(c=>c.dataset.id),defaultSkin:$('skin').value,abis:{a:['arm64-v8a'],b:['armeabi-v7a'],ab:['arm64-v8a','armeabi-v7a']}[$('abi').value]};
+  if($('kodi').value==='22')req.kodi='22';
   if($('desk').checked){req.desktop=true;req.desktopStyle=$('dstyle').value}
   if($('ss').value)req.screensaver=$('ss').value;
   if($('pkg').value.trim())req.package=$('pkg').value.trim();

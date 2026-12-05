@@ -17,6 +17,8 @@ const r=await fetch(b+'addons.xml');
 if(!r.ok)fail('Die Addon-Liste ist gerade nicht erreichbar ('+r.status+').');
 const allowed=new Set([...(await r.text()).matchAll(/<addon\s[^>]*?\bid="([^"]+)"/g)].map(m=>m[1]));
 const out={...base};
+const KODI=String(process.env.KODI_BASE||req.kodi||'21')==='22'?'22':'21';
+out.kodi=KODI;out.fileTag=KODI==='22'?'-Kodi22':'';
 {const t=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
 out.versionName=t.year+'.'+t.month+'.'+t.day;out.versionCode=Number(t.year+t.month+t.day+t.hour)}
 let name=String(req.name||'').trim();
@@ -29,6 +31,7 @@ if(pkg){
   if(pkg.length>60||!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg)||/^(org\.xbmc|com\.android|android)\./.test(pkg))fail('Der Paketname ist ungültig. Beispiel: de.meinname.kodi');
   out.package=pkg;
 }
+if(!pkg&&KODI==='22'&&base.package)out.package=base.package+'.pre';
 let addons=Array.isArray(req.addons)?req.addons.map(String).filter(a=>a!=='plugin.video.kodidesktop'):[];
 if(addons.length>60)fail('Zu viele Addons gewählt (höchstens 60).');
 const bad=addons.filter(a=>!allowed.has(a)||(erlaubt&&!erlaubt.has(a)));
@@ -56,10 +59,23 @@ async function basisAssets(){
   }catch(e){assets=[]}
   return assets;
 }
+const K21={
+  'arm64-v8a':['https://mirrors.mit.edu/kodi/releases/android/arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk','https://mirrors.kodi.tv/releases/android/arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk'],
+  'armeabi-v7a':['https://mirrors.mit.edu/kodi/releases/android/arm/kodi-21.3-Omega-armeabi-v7a.apk','https://mirrors.kodi.tv/releases/android/arm/kodi-21.3-Omega-armeabi-v7a.apk']
+};
+async function erreichbar(u){
+  try{const r=await fetch(u,{headers:{Range:'bytes=0-0'},redirect:'follow',signal:AbortSignal.timeout(20000)});return r.ok||r.status===206}catch(e){return false}
+}
 out.apks=[];
 for(const abi of want){
-  let url=(base.apks.find(a=>a.abi===abi)||{}).url||'';
-  if(!url){const a=(await basisAssets()).find(x=>x.name.includes(abi));if(a)url=a.browser_download_url}
+  let url='';
+  if(KODI==='21'){
+    for(const u of K21[abi]||[]){if(await erreichbar(u)){url=u;break}}
+    if(!url&&(K21[abi]||[]).length)url=K21[abi][0];
+  }else{
+    url=(base.apks.find(a=>a.abi===abi)||{}).url||'';
+    if(!url){const a=(await basisAssets()).find(x=>x.name.includes(abi));if(a)url=a.browser_download_url}
+  }
   if(url)out.apks.push({abi,url});
 }
 if(!out.apks.length)fail('Für die gewählte Prozessor-Art wurde keine Kodi-APK gefunden. Lade die offizielle Kodi-APK in den Release „basis“ hoch. Der Dateiname muss arm64-v8a (64 Bit) bzw. armeabi-v7a (32 Bit) enthalten.');
@@ -82,5 +98,5 @@ for(const k of Object.keys(kinds)){
   if(!ext)fail('Das Bild für '+kinds[k]+' muss PNG, JPG oder WebP sein.');
   const f='user-'+k+'.'+ext;fs.writeFileSync(f,buf);out[k]=f;
 }
-fs.writeFileSync('build-user.json',JSON.stringify(out,null,1));
-console.log('Auftrag ok:',out.name,out.package,out.addons.length+' Addons',out.apks.map(a=>a.abi).join('+'));
+fs.writeFileSync(process.env.BUILD_OUT||'build-user.json',JSON.stringify(out,null,1));
+console.log('Auftrag ok:','Kodi '+(KODI==='22'?'22 (Vorabversion)':'21.3'),out.name,out.package,out.addons.length+' Addons',out.apks.map(a=>a.abi).join('+'));

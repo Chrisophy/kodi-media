@@ -37,19 +37,38 @@ jobs:
         with:
           node-version: 22
 
-      - name: Auftrag pruefen
+      - name: Auftrag pruefen (Kodi 21.3)
         env:
           STANDARD_FILE: standard.json
+          KODI_BASE: '21'
           GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node prepare.mjs
+
+      - name: Auftrag pruefen (Kodi 22 Vorabversion)
+        id: p22
+        continue-on-error: true
+        env:
+          STANDARD_FILE: standard.json
+          KODI_BASE: '22'
+          BUILD_OUT: build-user22.json
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: node prepare.mjs
 
       - name: ImageMagick installieren
         run: sudo apt-get update && sudo apt-get install -y imagemagick
 
-      - name: APK umbauen
+      - name: APK umbauen (Kodi 21.3)
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BUILD_CONFIG: build-user.json
+        run: node build.mjs
+
+      - name: APK umbauen (Kodi 22 Vorabversion)
+        if: steps.p22.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BUILD_CONFIG: build-user22.json
         run: node build.mjs
 
       - name: Signieren
@@ -77,4 +96,4 @@ jobs:
       - name: Standard-Release erneuern
         run: |
           gh release delete standard --cleanup-tag --yes || true
-          gh release create standard --title "Standard-APK" --notes "Fertige Standard-Version, automatisch gebaut am $(date -u +%d.%m.%Y)" out/*.apk
+          gh release create standard --title "Standard-APK" --notes "Fertige Standard-Versionen (Kodi 21.3 stabil, Kodi 22 Vorabversion mit Zusatz Kodi22 im Dateinamen), automatisch gebaut am $(date -u +%d.%m.%Y)" out/*.apk

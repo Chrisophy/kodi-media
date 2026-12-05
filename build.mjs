@@ -715,9 +715,9 @@ for(const a of cfg.apks){
   const noPkg=SK.has('paket')||SK.has('pkg'),noVer=SK.has('paket')||SK.has('ver'),noLbl=SK.has('paket')||SK.has('label');
   const mo={};
   let pkg=cfg.package,dexU8=null;
-  if(!noPkg&&a.abi==='armeabi-v7a'&&pkg&&pkg!=='org.xbmc.kodi'){
-    try{dexU8=await klonDex(zip,pkg,log);log('32-Bit: Java-Klassen für '+pkg+' kopiert')}
-    catch(e){log('WARNUNG: Klassen-Kopie fehlgeschlagen ('+e.message+'). 32-Bit behält deshalb org.xbmc.kodi.');pkg='org.xbmc.kodi'}
+  if(!noPkg&&pkg&&pkg!=='org.xbmc.kodi'){
+    try{dexU8=await klonDex(zip,pkg,log);log('Java-Klassen für '+pkg+' kopiert')}
+    catch(e){log('WARNUNG: Klassen-Kopie fehlgeschlagen ('+e.message+'). die App behält deshalb org.xbmc.kodi.');pkg='org.xbmc.kodi'}
   }
   if(!noPkg){mo.package=pkg;if(SK.has('rechte'))mo.keepPerm=true;if(SK.has('provider'))mo.keepAuth=true;if(SK.has('prozess'))mo.keepProc=true}
   if(!noVer){mo.versionName=cfg.versionName;mo.versionCode=cfg.versionCode}

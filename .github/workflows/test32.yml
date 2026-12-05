@@ -37,11 +37,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          for v in "K1;bilder,einstellungen,addons,ver,label" "K2;"; do
-            IFS=';' read -r n skip <<< "$v"
-            jq --arg s "$skip" --arg n "$n" '.skip=($s|split(","))|.name=$n|.package="de.itspossible.media"|.apks|=map(select(.abi=="armeabi-v7a"))' build-user.json > "build-$n.json"
-            BUILD_CONFIG="build-$n.json" node build.mjs
-          done
+          B="https://mirrors.mit.edu/kodi/releases/android/"
+          jq --arg b "$B" '.skip=[]|.name="ITs 21.3 Test"|.package="de.itspossible.test"|.apks=[{abi:"armeabi-v7a",url:($b+"arm/kodi-21.3-Omega-armeabi-v7a.apk")},{abi:"arm64-v8a",url:($b+"arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk")}]' build-user.json > build-B.json
+          BUILD_CONFIG=build-B.json node build.mjs
 
       - name: Signieren
         env:
@@ -68,4 +66,4 @@ jobs:
       - name: Test-Release erstellen
         run: |
           gh release delete test32 --cleanup-tag --yes || true
-          gh release create test32 --prerelease --title "Test 32-Bit" --notes "Testvarianten K1 (nur Paketname, mit Klassen-Kopie) und K2 (kompletter Build), 32 Bit." out/*.apk
+          gh release create test32 --prerelease --title "Test 32-Bit" --notes "Testbuild mit Kodi 21.3 Omega als Basis (32 und 64 Bit), Paketname de.itspossible.test." out/*.apk

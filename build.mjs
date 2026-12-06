@@ -538,7 +538,7 @@ let offRepo=null;
 async function offizielleModule(){
   if(offRepo)return offRepo;
   offRepo={base:'',map:new Map()};
-  for(const br of['piers','omega']){
+  for(const br of(cfg.kodi==='21'?['omega']:['piers','omega'])){
     for(const host of(process.env.KODI_MIRROR?[process.env.KODI_MIRROR]:['https://mirrors.kodi.tv/addons/','https://ftp.fau.de/xbmc/addons/'])){
       try{
         const x=td.decode(new Uint8Array(await(await getBlob(host+br+'/addons.xml')).arrayBuffer()));
@@ -608,7 +608,7 @@ async function binaerAddon(id,abi){
   const hosts=process.env.KODI_MIRROR?[process.env.KODI_MIRROR]:['https://mirrors.kodi.tv/addons/','https://ftp.fau.de/xbmc/addons/'];
   let last=null;
   for(const host of hosts){
-    const dir=host+'piers/'+id+(host.startsWith('file://')?'+':'%2B')+pf+'/';
+    const dir=host+(cfg.kodi==='21'?'omega':'piers')+'/'+id+(host.startsWith('file://')?'+':'%2B')+pf+'/';
     try{
       let names;
       if(dir.startsWith('file://'))names=fs.readdirSync(new URL(dir));

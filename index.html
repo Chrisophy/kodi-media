@@ -320,7 +320,7 @@ async function poll(){
   }
 }
 
-$('stNew').onclick=()=>{save(null);stopPoll();$('stat').className='card';scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
+$('stNew').onclick=()=>{save(null);stopPoll();$('stat').className='card';const c=$('name').closest('.card');c.style.scrollMarginTop='14px';c.scrollIntoView({behavior:'smooth',block:'start'})};
 
 $('go').onclick=()=>{
   const name=$('name').value.trim();

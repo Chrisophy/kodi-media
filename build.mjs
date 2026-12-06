@@ -523,10 +523,11 @@ async function fetchAddonZip(id,version){
 const repoXml=td.decode(new Uint8Array(await(await getBlob(base+'addons.xml')).arrayBuffer()));
 const repo=new Map(parseAddonsXml(repoXml).map(a=>[a.id,a]));
 const got=new Map(),extern=new Set(),queue=[...cfg.addons];
-const DESK='plugin.video.kodidesktop';
+const DESK='plugin.video.kodidesktop',SMENU='script.itspossible.start';
 async function addExtra(blob,label){
   const z=await openZip(blob),id=z.entries[0].name.split('/')[0];
   if(id===DESK&&!cfg.desktop){log('Zusatz übersprungen: '+id+' (Desktop-Ansicht nicht gewählt)');return}
+  if(id===SMENU&&!cfg.startmenu){log('Zusatz übersprungen: '+id+' (Startmenü nicht gewählt)');return}
   got.set(id,{id,zip:z});log('Zusatz: '+id+' ('+label+')');
   const e=z.byName.get(id+'/addon.xml');if(e)parseRequires(td.decode(await readEntry(z,e))).forEach(d=>queue.push(d));
 }
@@ -580,6 +581,16 @@ if(cfg.desktop){
     const items=cfg.addons.filter(id=>id!==DESK&&!skip.test(id)&&got.has(id)).map(id=>({id}));
     extraFiles['assets/addons/'+DESK+'/desk_seed.json']=JSON.stringify({v:1,autostart:cfg.desktopAutostart!==false,style:cfg.desktopStyle||'',items});
     log('Desktop: '+items.length+' Symbole vorbereitet'+(cfg.desktopAutostart!==false?', Autostart an':'')+(cfg.desktopStyle?', Design '+cfg.desktopStyle:''));
+  }
+}
+
+if(cfg.startmenu){
+  if(!got.has(SMENU))log('WARNUNG: Startmenü-Addon fehlt (extra/) – Startmenü wird nicht eingerichtet');
+  else{
+    const skip=/^(script\.(module|service|skin|common|kodi)\.|repository\.|resource\.|skin\.|service\.)/;
+    const items=cfg.addons.filter(id=>id!==DESK&&id!==SMENU&&!skip.test(id)&&got.has(id)).map(id=>({id}));
+    extraFiles['assets/addons/'+SMENU+'/tiles_seed.json']=JSON.stringify({v:1,items});
+    log('Startmenü: '+items.length+' Kacheln vorbereitet');
   }
 }
 

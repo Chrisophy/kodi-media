@@ -32,7 +32,7 @@ if(pkg){
   out.package=pkg;
 }
 if(!pkg&&KODI==='22'&&base.package)out.package=base.package+'.pre';
-let addons=Array.isArray(req.addons)?req.addons.map(String).filter(a=>a!=='plugin.video.kodidesktop'):[];
+let addons=Array.isArray(req.addons)?req.addons.map(String).filter(a=>a!=='plugin.video.kodidesktop'&&a!=='script.itspossible.start'):[];
 if(addons.length>60)fail('Zu viele Addons gewählt (höchstens 60).');
 const bad=addons.filter(a=>!allowed.has(a)||(erlaubt&&!erlaubt.has(a)));
 if(bad.length)fail('Diese Addons sind nicht erlaubt oder gibt es nicht: '+bad.slice(0,5).join(', '));
@@ -43,6 +43,9 @@ if(skin&&!addons.includes(skin))addons.unshift(skin);
 const DESK='plugin.video.kodidesktop';
 addons=addons.filter(a=>a!==DESK);
 if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false;const ST=['Ubuntu','Windows','Bunt','Dunkel'],st=String(req.desktopStyle||'');if(ST.includes(st))out.desktopStyle=st;else delete out.desktopStyle}else{delete out.desktop;delete out.desktopStyle}
+const SM='script.itspossible.start';
+addons=addons.filter(a=>a!==SM);
+if(req.startmenu===true&&req.desktop!==true){addons.push(SM);out.startmenu=true}else delete out.startmenu;
 if(['dim','black','asteroids','aus'].includes(req.screensaver))out.screensaver=req.screensaver;else delete out.screensaver;
 out.addons=[...new Set(addons)];
 out.defaultSkin=skin;

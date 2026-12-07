@@ -1,4 +1,4 @@
-<img width="650" height="650" alt="icon" src="https://raw.githubusercontent.com/Chrisophy/kodi-media/main/icon.png" />
+<img width="650" height="650" alt="icon" src="https://raw.githubusercontent.com/Chrisophy/kodi-media/main/splash.png" />
 
 
 # ITs Possible – Kodi für Android

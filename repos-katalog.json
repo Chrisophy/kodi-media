@@ -1,0 +1,1356 @@
+{
+ "repos": {
+  "repository.kodinerds": {
+   "addons": [
+    {
+     "id": "plugin.video.gezkino",
+     "name": "[GEZ] KiNO",
+     "text": "Filtert Spielfilme aus den öffentlich-rechtlichen Mediatheken (Mediathekview)",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.19"
+     }
+    },
+    {
+     "id": "script.advanced.wol",
+     "name": "Advanced WOL NG",
+     "text": "Weckt bis zu 4 Geräte (NAS, Server usw.) unter Benutzung des eingebauten WOL auf",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "4.0.6+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.aod",
+     "name": "Anime on Demand",
+     "text": "Videos von 'Anime on Demand'",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.0+matrix.1"
+     }
+    },
+    {
+     "id": "skin.arctic.zephyr.icu",
+     "name": "Arctic: Zephyr ICU",
+     "text": "Klar, minimalistisch, elegant, einfach, leicht. Basiert auf dem original Arctic: Zephyr Skin von jurialmunkey.",
+     "branches": [
+      "piers"
+     ],
+     "versions": {
+      "piers": "1.0.79"
+     }
+    },
+    {
+     "id": "resource.images.weatherfanart.arctic.zephyr.icu",
+     "name": "Arctic: Zephyr ICU - Weather Fanart",
+     "text": "Realistic 4K weather fanart for Arctic: Zephyr ICU",
+     "branches": [
+      "omega"
+     ],
+     "versions": {
+      "omega": "1.0.5"
+     }
+    },
+    {
+     "id": "service.arctic.zephyr.icu.daynight",
+     "name": "Arctic: Zephyr ICU – Day/Night Colors",
+     "text": "Automatic day/night colors and seasonal weather fanart for Arctic: Zephyr ICU.",
+     "branches": [
+      "piers"
+     ],
+     "versions": {
+      "piers": "1.0.27"
+     }
+    },
+    {
+     "id": "plugin.video.ardundzdf",
+     "name": "ARDundZDF",
+     "text": "ARD- und ZDF-Mediathek",
+     "branches": [
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "nexus": "5.5.7+nexus",
+      "matrix": "5.5.7+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.arteplussept",
+     "name": "Arte +7",
+     "text": "Arte +7",
+     "branches": [
+      "omega",
+      "matrix"
+     ],
+     "versions": {
+      "omega": "2.0.0",
+      "matrix": "1.6.2"
+     }
+    },
+    {
+     "id": "plugin.video.artetv.de",
+     "name": "ARTE.TV",
+     "text": "Videoportal von ARTE (DE/FR)",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2.0.4+matrix.1"
+     }
+    },
+    {
+     "id": "script.input.adsp",
+     "name": "Audio DSP",
+     "text": "Wrapper for showing the audio dsp compressor window",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.0.2+matrix"
+     }
+    },
+    {
+     "id": "service.audio.stream.monitor",
+     "name": "Audio Stream Monitor",
+     "text": "Universeller Monitor für HTTP/HTTPS Audio-Streams",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.18"
+     }
+    },
+    {
+     "id": "service.audio.stream.monitor.qf",
+     "name": "Audio Stream Monitor QF",
+     "text": "Ergänzt Audio Stream Monitor um bessere Songinfos aus Internetquellen.",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.1.13"
+     }
+    },
+    {
+     "id": "plugin.video.bibeltv",
+     "name": "Bibel.TV",
+     "text": "Der christlich ausgerichtete Free-TV-Sender",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.4+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.bilddenews",
+     "name": "Bild.de News",
+     "text": "Aktuelle Nachrichten, Videos und BILD Live von Bild.de",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.03"
+     }
+    },
+    {
+     "id": "script.screensaver.bing",
+     "name": "Bing Pictures Screensaver",
+     "text": "Bing Bildschirmschoner",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.1"
+     }
+    },
+    {
+     "id": "script.video.binge",
+     "name": "Binge Organizer",
+     "text": "A binge organizer for movies, tv shows and streams",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.6+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.dazn",
+     "name": "DAZN",
+     "text": "ERLEBE DEINEN SPORT. LIVE UND AUF ABRUF.",
+     "branches": [
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "nexus": "1.4.34+nexus.1",
+      "matrix": "1.3.28+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.deezer",
+     "name": "Deezer",
+     "text": "Deezer Musik-Streaming",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.29"
+     }
+    },
+    {
+     "id": "plugin.video.deluxemusic",
+     "name": "Deluxe Music",
+     "text": "Deluxemusic - Music Television",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.3"
+     }
+    },
+    {
+     "id": "plugin.video.spiegel.de",
+     "name": "DER SPIEGEL",
+     "text": "Online Nachrichten - 'DER SPIEGEL'",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.8+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.program.deye.wechselrichter",
+     "name": "Deye Wechselrichter",
+     "text": "Deye Wechselrichter",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.7"
+     }
+    },
+    {
+     "id": "plugin.video.dfb_tv",
+     "name": "DFB - Sport",
+     "text": "Videoportal des DFB auf YouTube",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2.1.3+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.djplaylist",
+     "name": "DJ-Playlist",
+     "text": "Deutsche DJ-Playlist",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2023.08.24"
+     }
+    },
+    {
+     "id": "plugin.video.discovery.dmax",
+     "name": "DMAX Mediathek",
+     "text": "DMAX.de Mediathek",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.3.9+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.dokustreams.de",
+     "name": "Dokustreams.de",
+     "text": "Dokumentationen und Reportagen online schauen",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.2.0+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.atvdownloader",
+     "name": "Downloader ATV",
+     "text": "Browser-based downloader and file manager for Kodi",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.06.20"
+     }
+    },
+    {
+     "id": "plugin.video.earthtv",
+     "name": "earthTV",
+     "text": "earthTV",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.2"
+     }
+    },
+    {
+     "id": "plugin.video.enigmark",
+     "name": "enigmark",
+     "text": "enigmark",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.0"
+     }
+    },
+    {
+     "id": "skin.estuary.modv2",
+     "name": "Estuary MOD V2 Piers",
+     "text": "Estuary MOD V2 skin by Guilouz, adapted for Piers by PvD",
+     "branches": [
+      "piers",
+      "omega",
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "piers": "22.0+piers.5",
+      "omega": "21.4+omega.10",
+      "nexus": "4.3+nexus",
+      "matrix": "3.4.2+matrix.24"
+     }
+    },
+    {
+     "id": "plugin.video.euronews_com",
+     "name": "euronews.com",
+     "text": "Videoportal von EURONEWS",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2.4.2+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.expressnews",
+     "name": "Express.de News",
+     "text": "Express.de – Nachrichten & Videos",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.06"
+     }
+    },
+    {
+     "id": "plugin.video.fiawecplus",
+     "name": "FIA WEC+",
+     "text": "FIA WEC+ – WEC, ELMS and Michelin Le Mans Cup in Kodi",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.8.0"
+     }
+    },
+    {
+     "id": "plugin.video.filmfriend.de",
+     "name": "Filmfriend AT/BE/CH/DE/FR/LI/LU (Kodinerds)",
+     "text": "This video add-on provides access to shows and movies of Filmfriend.",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.3.1"
+     }
+    },
+    {
+     "id": "plugin.video.filmstarts",
+     "name": "FILMSTARTS.de",
+     "text": "Filme und Serien (Trailer, Making of, Teaser ...)",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.7+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.image.flickrexplorer",
+     "name": "FlickrExplorer",
+     "text": "flickr-Addon für Kodi",
+     "branches": [
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "nexus": "0.7.8+nexus",
+      "matrix": "0.7.8+matrix"
+     }
+    },
+    {
+     "id": "script.program.fritzact",
+     "name": "Fritz Smart Home",
+     "text": "Schalte Dein Zuhause mit Kodi",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.1.7+matrix"
+     }
+    },
+    {
+     "id": "service.fritzbox.callmonitor",
+     "name": "Fritzbox Callmonitor",
+     "text": "Fritzbox Anrufmonitor zeigt eingehende/ausgehende Anrufe der Fritzbox an",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.12+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.gewc",
+     "name": "German Electronic WebCharts",
+     "text": "German Electronic WebCharts",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.03.02"
+     }
+    },
+    {
+     "id": "plugin.video.gluecksrad",
+     "name": "Glücksrad",
+     "text": "Glücksrad - das Worträtselspiel (Port der Amiga-Version)",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.22"
+     }
+    },
+    {
+     "id": "plugin.video.discovery.hgtv",
+     "name": "HGTV Mediathek",
+     "text": "HGTV.de Mediathek",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.3.4+matrix.1"
+     }
+    },
+    {
+     "id": "skin.horizonzv",
+     "name": "Horizonz V",
+     "text": "Skin von blauesgruen",
+     "branches": [
+      "piers",
+      "omega",
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "piers": "1.22.1.7",
+      "omega": "1.21.3.31",
+      "nexus": "1.20.0.8",
+      "matrix": "1.19.2.0"
+     }
+    },
+    {
+     "id": "plugin.video.hrti",
+     "name": "HRTi",
+     "text": "Kroatisches Radio Fernsehen HRT: TV, Radio, Videostore, Auditorium",
+     "branches": [
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "nexus": "1.0.0",
+      "matrix": "0.9.9"
+     }
+    },
+    {
+     "id": "script.service.hypercon",
+     "name": "Hyperion Controller Service",
+     "text": "Control your Ambilight with different effects via the Hyperion Controller Service",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.4+matrix"
+     }
+    },
+    {
+     "id": "service.jellyfin.artwork.icu",
+     "name": "ICU Jellyfin Artwork Service",
+     "text": "Nativer Kodi-Artwork-Cache für Jellyfin, unabhängig vom Skin.",
+     "branches": [
+      "piers"
+     ],
+     "versions": {
+      "piers": "1.0.20"
+     }
+    },
+    {
+     "id": "service.joy-it.fancontrol",
+     "name": "Joy-IT Fan Controller",
+     "text": "Joy-IT Case Fan Controller Service",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.1"
+     }
+    },
+    {
+     "id": "plugin.video.joyn",
+     "name": "Joyn",
+     "text": "Joyn Video On Demand and Live TV",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2.5.47+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.kidstube",
+     "name": "Kids Tube",
+     "text": "KidsTube 2 – Kinder-Kanäle, Serien, Filme, Musik via NewPipe oder Youtube",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.10"
+     }
+    },
+    {
+     "id": "plugin.video.kika_de",
+     "name": "KiKA plus",
+     "text": "KiKA Mediathek",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.5.0+matrix.1"
+     }
+    },
+    {
+     "id": "script.kodinerds.android.update",
+     "name": "KN APK Downloader",
+     "text": "Downloader für Maven's Kodi-Builds",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.6+matrix.1"
+     }
+    },
+    {
+     "id": "script.knftv.announcer",
+     "name": "KN FreeTV Announcer",
+     "text": "Share Your TV tips with the German Kodinerds Community",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.2.1+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.kn_ves",
+     "name": "KN Video Event Service",
+     "text": "Kodi Client des Kodinerds Event Servers (VES)",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.1.6+matrix"
+     }
+    },
+    {
+     "id": "script.service.alarmclock",
+     "name": "Kodi Alarm Clock",
+     "text": "Provides an alarm clock for Kodi.",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.3"
+     }
+    },
+    {
+     "id": "service.htmlremote",
+     "name": "Kodi Web Remote",
+     "text": "Moderne Kodi Web-Fernbedienung mit Sprachsteuerung, Medien-Cast & Dateimanager",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.22"
+     }
+    },
+    {
+     "id": "plugin.video.kodinerds.musiktipps",
+     "name": "Kodinerds Musik-Tipps",
+     "text": "YouTube Videos aus Kodinerds Musik-Tipps Thread",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.4.2"
+     }
+    },
+    {
+     "id": "script.program.driverselect",
+     "name": "LibreELEC Module Drivers",
+     "text": "LibreELEC driver selection",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.1+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.livgolf",
+     "name": "LIV Golf",
+     "text": "LIV Golf Live-Übertragung, Turnierwiederholungen, Höhepunkte und Berichte",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.2.5"
+     }
+    },
+    {
+     "id": "script.loungeripper",
+     "name": "Lounge Ripper",
+     "text": "Rippt DVDs und BluRays in Kodi",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.1.3+matrix.5"
+     }
+    },
+    {
+     "id": "plugin.video.magenta-sport",
+     "name": "Magenta Sport",
+     "text": "Magenta Sport",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.3.9+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.fernsehkritik_tv",
+     "name": "Massengeschmack (light)",
+     "text": "Satirisch und kritische TV-Magazine",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2.2.8+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.program.matchcenter",
+     "name": "Match Center",
+     "text": "Match Center",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2.1"
+     }
+    },
+    {
+     "id": "plugin.video.mediathekdirekt",
+     "name": "Mediathek Direkt",
+     "text": "Access to the Media Library of german speaking TV channels: 3sat, ARD, Arte, BR, DW, HR, KIKA, MDR, NDR, ORF, Phoenix, RBB, SR, SRF, SWR, WDR and ZDF.",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.3+matrix.2"
+     }
+    },
+    {
+     "id": "skin.metis",
+     "name": "Metis",
+     "text": "Clean, modern skin with top and side navigation",
+     "branches": [
+      "piers"
+     ],
+     "versions": {
+      "piers": "1.22.0.17"
+     }
+    },
+    {
+     "id": "resource.images.moviegenreicons.estuarymod",
+     "name": "Movie Genres Icons for Estuary MOD V2 Matrix",
+     "text": "Movie genres icons Pack for Estuary MOD V2",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.4+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.mtvrewind",
+     "name": "MTV Rewind",
+     "text": "MTV Rewind - 35.000+ Musikvideos",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.8.0"
+     }
+    },
+    {
+     "id": "plugin.video.netzkino_de",
+     "name": "Netzkino (light)",
+     "text": "Videoportal von Netzkino",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.9+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.kodi.newpipe",
+     "name": "NewPipe",
+     "text": "NewPipe: YouTube-Client ohne Account",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.29"
+     }
+    },
+    {
+     "id": "plugin.video.osmosis",
+     "name": "OSMOSIS",
+     "text": "Generates Strm files form streams that can be scraped to the library",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.3.23+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.philizz.media",
+     "name": "Philizz Media",
+     "text": "Philizz Media",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.2"
+     }
+    },
+    {
+     "id": "plugin.video.playlistloader",
+     "name": "Playlist Loader",
+     "text": "Playlist Loader",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.8"
+     }
+    },
+    {
+     "id": "script.playstatebackup",
+     "name": "PlayState Backup",
+     "text": "Sichert die Gesehen Zustände und Resume Zeitpunkte von allen Videos extern ab und schreibt sie bei Bedarf wieder zurück",
+     "branches": [
+      "nexus"
+     ],
+     "versions": {
+      "nexus": "1.0.3"
+     }
+    },
+    {
+     "id": "plugin.video.plexfree",
+     "name": "Plex Free",
+     "text": "Kostenlose Filme & Serien von Plex Free",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.10.01-4"
+     }
+    },
+    {
+     "id": "plugin.video.plutotv",
+     "name": "Pluto TV V2",
+     "text": "Pluto TV - kostenloses Live-TV, Filme und Serien ohne Anmeldung",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.09.26"
+     }
+    },
+    {
+     "id": "plugin.video.pokemontv",
+     "name": "Pokemon TV",
+     "text": "Kodi Video Plugin für Pokemon TV",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.0+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.popcorntimes",
+     "name": "Popcorntimes.tv",
+     "text": "Video plugin für popcorntimes.tv",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.5-matrix"
+     }
+    },
+    {
+     "id": "plugin.video.prosiebensat1",
+     "name": "ProSiebenSat.1",
+     "text": "ProSiebenSat.1 Mediathek",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.3.3+matrix.1"
+     }
+    },
+    {
+     "id": "service.pvr.manager",
+     "name": "PVR Recording & Power Manager",
+     "text": "PVR Recording & Power Manager",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.7+matrix"
+     }
+    },
+    {
+     "id": "screensaver.qlock",
+     "name": "QLock Screensaver",
+     "text": "Screensaver which makes use of the Qlock service by Amet (Team-Kodi). Forked from phil65 (Team-Kodi) and adapted to Matrix by PvD from Kodinerds",
+     "branches": [
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "nexus": "0.0.5+nexus",
+      "matrix": "0.0.4+matrix"
+     }
+    },
+    {
+     "id": "service.qlock",
+     "name": "Qlock Service",
+     "text": "Qlock Service",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.0.3+matrix"
+     }
+    },
+    {
+     "id": "service.rakuten.epgrefresh",
+     "name": "Rakuten EPG-UPDATER",
+     "text": "EPG Update - Aktionssteuerung",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.4+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.rakuten.de",
+     "name": "RakutenTV German (light)",
+     "text": "Free-Mediaportal von Rakuten TV",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.4+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.ran_de",
+     "name": "ran Sports",
+     "text": "Livestreams und Videos von ran Sports",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.1+matrix.1"
+     }
+    },
+    {
+     "id": "service.record.priorizer",
+     "name": "Rec Priorizer",
+     "text": "Recording Priorizer Service for TVHeadend",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.0.4+matrix"
+     }
+    },
+    {
+     "id": "service.rpm",
+     "name": "Record & Power Manager Service NG²",
+     "text": "Recording & Power Manager for Kodi Servers",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.2.0+matrix.1"
+     }
+    },
+    {
+     "id": "service.displayswitch",
+     "name": "RPi Display Switch",
+     "text": "Switch your display configuration and reboot your raspberry.",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.0.7+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.rtlplus",
+     "name": "RTL+",
+     "text": "RTL+ Streaming (Bedrock API)",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.12.03"
+     }
+    },
+    {
+     "id": "plugin.video.sendungverpasst",
+     "name": "Sendungverpasst - MediathekFundus",
+     "text": "Mediatheken Angebot",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.4+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.jh_sj_de",
+     "name": "Serienplaner",
+     "text": "Serienplaner - Deutschland",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.2+matrix.4"
+     }
+    },
+    {
+     "id": "plugin.video.servustv_com",
+     "name": "ServusTV.com",
+     "text": "Streaming-Plattform von ServusTV",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.1.5+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.simplitv",
+     "name": "simpliTV",
+     "text": "simpliTV",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.11.20"
+     }
+    },
+    {
+     "id": "script.skin.helper.colorpicker.bg",
+     "name": "Skin Helper Service ColorPicker BG-Edition",
+     "text": "Colorpicker for Kodi Skins. Part of Skin Helper Suite",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.1"
+     }
+    },
+    {
+     "id": "script.skinhelper.ping",
+     "name": "Skinhelper PING",
+     "text": "Skinhelper add-on that shows network device status",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "4.1.2"
+     }
+    },
+    {
+     "id": "plugin.video.skych",
+     "name": "Sky CH",
+     "text": "Sky CH Live TV + VoD",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.1.6"
+     }
+    },
+    {
+     "id": "plugin.video.skysport.at",
+     "name": "Sky Sport Austria Mediathek",
+     "text": "Videos aus der ganzen Welt des Sports.",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.5+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.skysport.de",
+     "name": "Sky Sport Mediathek",
+     "text": "Videos aus der ganzen Welt des Sports.",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.2.11+matrix.1"
+     }
+    },
+    {
+     "id": "service.sleepy.watchdog",
+     "name": "Sleepy Watchdog",
+     "text": "Sleepy Watchdog - he's watching while You sleep",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.13+matrix"
+     }
+    },
+    {
+     "id": "service.smartdns",
+     "name": "SmartDNS Updater",
+     "text": "",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.4+matrix"
+     }
+    },
+    {
+     "id": "service.soloist.native",
+     "name": "Soloist for Spotify",
+     "text": "Spotify Connect für Kodi mit dem offiziellen Spotify Soloist (CoreELEC, LibreELEC, Linux)",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.3.100"
+     }
+    },
+    {
+     "id": "plugin.video.sporteurope.tv",
+     "name": "SPORTEUROPE.TV (light)",
+     "text": "Amateursport - Wettbewerbe",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.2+matrix.1"
+     }
+    },
+    {
+     "id": "plugin.video.sportstribal",
+     "name": "SportsTribal TV",
+     "text": "SportsTribal TV",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.11.24"
+     }
+    },
+    {
+     "id": "plugin.video.ipcams",
+     "name": "Surveillance Cameras",
+     "text": "Shows streams of surveillance cameras",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.4+matrix"
+     }
+    },
+    {
+     "id": "service.system.mqttmonitor",
+     "name": "System MQTT Monitor",
+     "text": "Sendet Systemdaten via MQTT an Home Assistant",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.5"
+     }
+    },
+    {
+     "id": "service.takealug.epg-grabber",
+     "name": "Takealug EPG Grabber",
+     "text": "EPG Grabber",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.9+beta5"
+     }
+    },
+    {
+     "id": "script.homematic.sonoff",
+     "name": "Tasmota WLAN Switcher",
+     "text": "Schalte Deine Geräte mit Tasmota WLAN Modulen und Kodi",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.4+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.tele5_de",
+     "name": "TELE 5 Mediathek",
+     "text": "Filme, Serien und Eigenproduktionen der TELE 5-Mediathek",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2.2.1+matrix"
+     }
+    },
+    {
+     "id": "script.service.gto",
+     "name": "Telecast Offers",
+     "text": "Fetch todays TV Offers from different scrapers",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.4.1+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.telerising",
+     "name": "Telerising",
+     "text": "Telerising",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2.0"
+     }
+    },
+    {
+     "id": "plugin.video.tierweltlive",
+     "name": "Tierwelt Live",
+     "text": "Video Plugin für TIERWELT Live",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.1.8+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.discovery.tlc",
+     "name": "TLC Mediathek",
+     "text": "TLC.de Mediathek",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.3.6+matrix.1"
+     }
+    },
+    {
+     "id": "metadata.concerts.themoviedb.org",
+     "name": "TMDB Concert Mod",
+     "text": "TMDB Konzertscraper",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "6.0.0+matrix"
+     }
+    },
+    {
+     "id": "plugin.tplink.hs100",
+     "name": "TP Link HS100",
+     "text": "TP Link HS100",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.2+matrix"
+     }
+    },
+    {
+     "id": "plugin.audio.tunein2017",
+     "name": "TuneIn2017",
+     "text": "tunein.com-Addon für Kodi",
+     "branches": [
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "nexus": "1.8.3+nexus",
+      "matrix": "1.8.3+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.ultimate",
+     "name": "Ultimate",
+     "text": "Ultimate Streaming",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.3.13"
+     }
+    },
+    {
+     "id": "script.service.ultimate",
+     "name": "Ultimate Backend",
+     "text": "Backend service for streaming providers integration",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.0.6"
+     }
+    },
+    {
+     "id": "plugin.video.waiputhek",
+     "name": "Waiputhek",
+     "text": "Waiputhek in Kodi mit Anmeldung über den Waipu-PVR-Client",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "0.0.119"
+     }
+    },
+    {
+     "id": "service.nfo.updater",
+     "name": "Watchedstate NFO Updater",
+     "text": "Watchedstate .NFO Updater",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.2.1+matrix"
+     }
+    },
+    {
+     "id": "weather.dwd.icu",
+     "name": "Weather DWD",
+     "text": "DWD-Wetter, MOSMIX-Vorhersagen und Wetterwarnungen für Kodi",
+     "branches": [
+      "piers"
+     ],
+     "versions": {
+      "piers": "1.0.11"
+     }
+    },
+    {
+     "id": "plugin.video.werwirdmillionaer",
+     "name": "Wer wird Millionär?",
+     "text": "Wer wird Millionär?",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "2026.06.07"
+     }
+    },
+    {
+     "id": "script.game.yahtzee",
+     "name": "Yahtzee Game",
+     "text": "Yahtzee",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "3.0.2"
+     }
+    },
+    {
+     "id": "plugin.video.zattoo_hiq",
+     "name": "Zattoo HiQ",
+     "text": "Zattoo Live TV, Aufnahmen und EPG",
+     "branches": [
+      "nexus",
+      "matrix"
+     ],
+     "versions": {
+      "nexus": "3.0.67+nexus",
+      "matrix": "3.0.62+matrix"
+     }
+    },
+    {
+     "id": "plugin.video.zattoo_com",
+     "name": "Zattoo Live TV",
+     "text": "Über 75 TV-Sender als Livestreams auf dem Gerät deiner Wahl ansehen.",
+     "branches": [
+      "matrix"
+     ],
+     "versions": {
+      "matrix": "1.2.20+matrix.1"
+     }
+    }
+   ]
+  }
+ }
+}

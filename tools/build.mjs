@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import{execFileSync}from'node:child_process';
 const te=new TextEncoder(),td=new TextDecoder();
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -523,21 +524,72 @@ async function fetchAddonZip(id,version){
 const repoXml=td.decode(new Uint8Array(await(await getBlob(base+'addons.xml')).arrayBuffer()));
 const repo=new Map(parseAddonsXml(repoXml).map(a=>[a.id,a]));
 const got=new Map(),extern=new Set(),queue=[...cfg.addons];
-const DESK='plugin.video.kodidesktop';
+const umbenannt=new Set();
+async function echteId(z,fallback){
+  const e0=z.entries.find(e=>!e.name.startsWith('__MACOSX/'));
+  const folder=e0?e0.name.split('/')[0]:fallback;
+  const ae=z.byName.get(folder+'/addon.xml');
+  if(!ae)return{folder,id:fallback,xml:''};
+  const xml=td.decode(await readEntry(z,ae));
+  const m=/<addon\s[^>]*?\bid="([^"]+)"/.exec(xml);
+  return{folder,id:m?m[1]:fallback,xml};
+}
+const DESK='plugin.video.kodidesktop',SMENU='script.itspossible.start';
 async function addExtra(blob,label){
-  const z=await openZip(blob),id=z.entries[0].name.split('/')[0];
+  const z=await openZip(blob),f0=z.entries[0].name.split('/')[0];
+  const r=await echteId(z,f0),id=r.id;
+  if(id!==f0)log('HINWEIS: Ordner '+f0+' heißt in der addon.xml '+id+', es wird '+id+' verwendet');
   if(id===DESK&&!cfg.desktop){log('Zusatz übersprungen: '+id+' (Desktop-Ansicht nicht gewählt)');return}
+  if(id===SMENU&&!cfg.startmenu){log('Zusatz übersprungen: '+id+' (Startmenü nicht gewählt)');return}
+  if((cfg.repoAll||[]).includes(id)&&!(cfg.repos||[]).includes(id)){log('Zusatz übersprungen: '+id+' (Repository nicht gewählt)');return}
   got.set(id,{id,zip:z});log('Zusatz: '+id+' ('+label+')');
-  const e=z.byName.get(id+'/addon.xml');if(e)parseRequires(td.decode(await readEntry(z,e))).forEach(d=>queue.push(d));
+  if(r.xml)parseRequires(r.xml).forEach(d=>queue.push(d));
 }
 if(fs.existsSync('extra'))for(const f of fs.readdirSync('extra').filter(n=>n.endsWith('.zip')))await addExtra(await fs.openAsBlob('extra/'+f),f);
 for(const u of cfg.extraZipUrls||[])await addExtra(await getBlob(u),u);
+for(const id of cfg.repos||[]){
+  if(got.has(id))continue;
+  const u=(cfg.repoZips||{})[id];
+  if(!u){log('WARNUNG: Für das Repository '+id+' ist keine Adresse hinterlegt');continue}
+  try{await addExtra(await getBlob(u),u)}catch(e){log('WARNUNG: Repository '+id+' konnte nicht geladen werden: '+e.message)}
+  if(!got.has(id))log('WARNUNG: Repository '+id+' fehlt im Paket');
+}
+const fremdListen=new Map();
+const fremdText=async u=>{const x=new Uint8Array(await(await getBlob(u)).arrayBuffer());return td.decode(x[0]===0x1f&&x[1]===0x8b?zlib.gunzipSync(x):x)};
+async function fremdListe(b){
+  b=b.endsWith('/')?b:b+'/';
+  if(!fremdListen.has(b)){
+    try{fremdListen.set(b,new Map(parseAddonsXml(await fremdText(b+'addons.xml')).map(a=>[a.id,a])))}
+    catch(e){log('WARNUNG: Liste '+b+' nicht erreichbar: '+e.message);fremdListen.set(b,new Map())}
+  }
+  return fremdListen.get(b);
+}
+async function fremdLaden(id,bases,label){
+  for(let b of bases){
+    b=b.endsWith('/')?b:b+'/';
+    const a=(await fremdListe(b)).get(id);
+    if(!a)continue;
+    let blob=null,last=null;
+    for(const u of[b+'zip/'+id+'/'+id+'-'+a.version+'.zip',b+id+'/'+id+'-'+a.version+'.zip']){
+      try{blob=await getBlob(u);break}catch(e){last=e}
+    }
+    if(!blob){log('WARNUNG: '+id+' '+a.version+' nicht ladbar: '+(last&&last.message));continue}
+    await addExtra(blob,(label||'Fremd-Repository')+' '+a.version);
+    if(got.has(id))return true;
+  }
+  return false;
+}
+for(const f of cfg.foreign||[]){
+  if(got.has(f.id))continue;
+  try{await fremdLaden(f.id,f.bases||[f.base],f.repo)}catch(e){log('WARNUNG: Addon '+f.id+' aus '+f.repo+' konnte nicht geladen werden: '+e.message)}
+  if(!got.has(f.id))log('WARNUNG: Addon '+f.id+' fehlt im Paket');
+}
 const KODI_FEST=new Set(['script.module.pil','script.module.pycryptodome']);
 let offRepo=null;
 async function offizielleModule(){
   if(offRepo)return offRepo;
   offRepo={base:'',map:new Map()};
-  for(const br of['piers','omega']){
+  for(const br of(cfg.kodi==='21'?['omega']:['piers','omega'])){
     for(const host of(process.env.KODI_MIRROR?[process.env.KODI_MIRROR]:['https://mirrors.kodi.tv/addons/','https://ftp.fau.de/xbmc/addons/'])){
       try{
         const x=td.decode(new Uint8Array(await(await getBlob(host+br+'/addons.xml')).arrayBuffer()));
@@ -549,12 +601,12 @@ async function offizielleModule(){
   return offRepo;
 }
 while(queue.length){
-  const id=queue.shift();if(got.has(id))continue;
+  const id=queue.shift();if(got.has(id)||umbenannt.has(id))continue;
   let a=repo.get(id);
   if(!a){
-    if(!/^script\.module\./.test(id)||KODI_FEST.has(id)){extern.add(id);continue}
+    if(!/^script\.module\./.test(id)||KODI_FEST.has(id)){if((cfg.foreignBases||[]).length&&await fremdLaden(id,cfg.foreignBases,'Abhängigkeit aus Fremd-Repository'))continue;extern.add(id);continue}
     const off=await offizielleModule(),o=off.map.get(id);
-    if(!o){extern.add(id);continue}
+    if(!o){if((cfg.foreignBases||[]).length&&await fremdLaden(id,cfg.foreignBases,'Abhängigkeit aus Fremd-Repository'))continue;extern.add(id);continue}
     try{
       log('Lade '+id+' '+o.version+' (Abhängigkeit, offizielles Kodi-Repo)');
       const zip=await openZip(await getBlob(off.base+id+'/'+id+'-'+o.version+'.zip'));got.set(id,{id,zip});
@@ -564,9 +616,12 @@ while(queue.length){
     continue;
   }
   log('Lade '+id+' '+a.version+(cfg.addons.includes(id)?'':' (Abhängigkeit)'));
-  const zip=await openZip(await fetchAddonZip(id,a.version));got.set(id,{id,zip});
-  const e=zip.byName.get(id+'/addon.xml');
-  if(e)parseRequires(td.decode(await readEntry(zip,e))).forEach(d=>queue.push(d));
+  const zip=await openZip(await fetchAddonZip(id,a.version));
+  const r=await echteId(zip,id);
+  if(r.id!==id){log('HINWEIS: '+id+' heißt in der addon.xml '+r.id+', es wird '+r.id+' verwendet');umbenannt.add(id)}
+  if(got.has(r.id))continue;
+  got.set(r.id,{id:r.id,zip});
+  if(r.xml)parseRequires(r.xml).forEach(d=>queue.push(d));
 }
 for(const id of[...extern])if(got.has(id))extern.delete(id);
 if(extern.size)log('HINWEIS: nicht im Repo und nicht in extra/: '+[...extern].join(', '));
@@ -580,6 +635,16 @@ if(cfg.desktop){
     const items=cfg.addons.filter(id=>id!==DESK&&!skip.test(id)&&got.has(id)).map(id=>({id}));
     extraFiles['assets/addons/'+DESK+'/desk_seed.json']=JSON.stringify({v:1,autostart:cfg.desktopAutostart!==false,style:cfg.desktopStyle||'',items});
     log('Desktop: '+items.length+' Symbole vorbereitet'+(cfg.desktopAutostart!==false?', Autostart an':'')+(cfg.desktopStyle?', Design '+cfg.desktopStyle:''));
+  }
+}
+
+if(cfg.startmenu){
+  if(!got.has(SMENU))log('WARNUNG: Startmenü-Addon fehlt (extra/) – Startmenü wird nicht eingerichtet');
+  else{
+    const skip=/^(script\.(module|service|skin|common|kodi)\.|repository\.|resource\.|skin\.|service\.)/;
+    const items=cfg.addons.filter(id=>id!==DESK&&id!==SMENU&&!skip.test(id)&&got.has(id)).map(id=>({id}));
+    extraFiles['assets/addons/'+SMENU+'/tiles_seed.json']=JSON.stringify({v:1,items});
+    log('Startmenü: '+items.length+' Kacheln vorbereitet');
   }
 }
 
@@ -597,7 +662,7 @@ async function binaerAddon(id,abi){
   const hosts=process.env.KODI_MIRROR?[process.env.KODI_MIRROR]:['https://mirrors.kodi.tv/addons/','https://ftp.fau.de/xbmc/addons/'];
   let last=null;
   for(const host of hosts){
-    const dir=host+'piers/'+id+(host.startsWith('file://')?'+':'%2B')+pf+'/';
+    const dir=host+(cfg.kodi==='21'?'omega':'piers')+'/'+id+(host.startsWith('file://')?'+':'%2B')+pf+'/';
     try{
       let names;
       if(dir.startsWith('file://'))names=fs.readdirSync(new URL(dir));
@@ -698,7 +763,11 @@ for(const a of cfg.apks){
     Object.assign(settings,{'locale.language':'resource.language.de_de','locale.country':'Deutschland','locale.keyboardlayouts':'German QWERTZ','locale.activekeyboardlayout':'German QWERTZ','locale.audiolanguage':'default','subtitles.languages':'German'});
   }else if(cfg.german!==false)log('HINWEIS: Sprachpaket resource.language.de_de fehlt in extra/ – Deutsch wird nicht voreingestellt');
   if(cfg.guiSounds!==true)settings['audiooutput.guisoundmode']='0';
-  const addonsA=[...got.values()];
+  const addonsA=[...got.values()].filter(x=>{
+    const ok=x.zip.entries.some(e=>/^[^/]+\/addon\.xml$/.test(e.name));
+    if(!ok)log('WARNUNG: '+x.id+' hat keine addon.xml und wird nicht eingebaut');
+    return ok;
+  });
   {
     const ss=cfg.screensaver||'';let mode=null;
     if(ss==='asteroids'){
@@ -715,15 +784,15 @@ for(const a of cfg.apks){
   const noPkg=SK.has('paket')||SK.has('pkg'),noVer=SK.has('paket')||SK.has('ver'),noLbl=SK.has('paket')||SK.has('label');
   const mo={};
   let pkg=cfg.package,dexU8=null;
-  if(!noPkg&&a.abi==='armeabi-v7a'&&pkg&&pkg!=='org.xbmc.kodi'){
-    try{dexU8=await klonDex(zip,pkg,log);log('32-Bit: Java-Klassen für '+pkg+' kopiert')}
-    catch(e){log('WARNUNG: Klassen-Kopie fehlgeschlagen ('+e.message+'). 32-Bit behält deshalb org.xbmc.kodi.');pkg='org.xbmc.kodi'}
+  if(!noPkg&&pkg&&pkg!=='org.xbmc.kodi'){
+    try{dexU8=await klonDex(zip,pkg,log);log('Java-Klassen für '+pkg+' kopiert')}
+    catch(e){log('WARNUNG: Klassen-Kopie fehlgeschlagen ('+e.message+'). die App behält deshalb org.xbmc.kodi.');pkg='org.xbmc.kodi'}
   }
   if(!noPkg){mo.package=pkg;if(SK.has('rechte'))mo.keepPerm=true;if(SK.has('provider'))mo.keepAuth=true;if(SK.has('prozess'))mo.keepProc=true}
   if(!noVer){mo.versionName=cfg.versionName;mo.versionCode=cfg.versionCode}
   const out=await buildApk({zip,dexU8,libPatch:!!cfg.libPatch,manifest:Object.keys(mo).length?mo:null,
     oldName:cfg.oldName||'Kodi',newName:noLbl?(cfg.oldName||'Kodi'):cfg.name,defaultSkin:SK.has('einstellungen')?'':cfg.defaultSkin,addons:SK.has('addons')?[]:addonsA,icons:SK.has('bilder')?[]:icons,replace:SK.has('bilder')?{}:replace,arscDrop:SK.has('bilder')||SK.has('paket')?null:arscDrop,settings:SK.has('einstellungen')?{}:settings,extraFiles:SK.has('addons')?{}:extraFiles,noService:cfg.noService,makeIcon:async(w,h,ic)=>convertImage(ic.src,w,h,'PNG32')},log,()=>{});
-  const file='out/'+safe+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
+  const file='out/'+safe+(cfg.fileTag||'')+'-'+cfg.versionName+'-'+a.abi+'-unsigned.apk';
   fs.writeFileSync(file,Buffer.from(await out.arrayBuffer()));log('Geschrieben: '+file);made++;
 }
 if(!made){console.error('FEHLER: Keine APK-URL in build.json (apks[].url).');process.exit(1)}

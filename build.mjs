@@ -542,25 +542,35 @@ for(const id of cfg.repos||[]){
   try{await addExtra(await getBlob(u),u)}catch(e){log('WARNUNG: Repository '+id+' konnte nicht geladen werden: '+e.message)}
   if(!got.has(id))log('WARNUNG: Repository '+id+' fehlt im Paket');
 }
-{
-  const fb=new Map();
-  const fremdText=async u=>{const x=new Uint8Array(await(await getBlob(u)).arrayBuffer());return td.decode(x[0]===0x1f&&x[1]===0x8b?zlib.gunzipSync(x):x)};
-  for(const f of cfg.foreign||[]){
-    if(got.has(f.id))continue;
-    try{
-      const b=f.base.endsWith('/')?f.base:f.base+'/';
-      if(!fb.has(b))fb.set(b,new Map(parseAddonsXml(await fremdText(b+'addons.xml')).map(a=>[a.id,a])));
-      const a=fb.get(b).get(f.id);
-      if(!a)throw new Error('steht nicht in der Liste des Repositorys');
-      let blob=null,last=null;
-      for(const u of[b+'zip/'+f.id+'/'+f.id+'-'+a.version+'.zip',b+f.id+'/'+f.id+'-'+a.version+'.zip']){
-        try{blob=await getBlob(u);break}catch(e){last=e}
-      }
-      if(!blob)throw last||new Error('ZIP nicht gefunden');
-      await addExtra(blob,f.repo+' '+a.version);
-    }catch(e){log('WARNUNG: Addon '+f.id+' aus '+f.repo+' konnte nicht geladen werden: '+e.message)}
-    if(!got.has(f.id))log('WARNUNG: Addon '+f.id+' fehlt im Paket');
+const fremdListen=new Map();
+const fremdText=async u=>{const x=new Uint8Array(await(await getBlob(u)).arrayBuffer());return td.decode(x[0]===0x1f&&x[1]===0x8b?zlib.gunzipSync(x):x)};
+async function fremdListe(b){
+  b=b.endsWith('/')?b:b+'/';
+  if(!fremdListen.has(b)){
+    try{fremdListen.set(b,new Map(parseAddonsXml(await fremdText(b+'addons.xml')).map(a=>[a.id,a])))}
+    catch(e){log('WARNUNG: Liste '+b+' nicht erreichbar: '+e.message);fremdListen.set(b,new Map())}
   }
+  return fremdListen.get(b);
+}
+async function fremdLaden(id,bases,label){
+  for(let b of bases){
+    b=b.endsWith('/')?b:b+'/';
+    const a=(await fremdListe(b)).get(id);
+    if(!a)continue;
+    let blob=null,last=null;
+    for(const u of[b+'zip/'+id+'/'+id+'-'+a.version+'.zip',b+id+'/'+id+'-'+a.version+'.zip']){
+      try{blob=await getBlob(u);break}catch(e){last=e}
+    }
+    if(!blob){log('WARNUNG: '+id+' '+a.version+' nicht ladbar: '+(last&&last.message));continue}
+    await addExtra(blob,(label||'Fremd-Repository')+' '+a.version);
+    if(got.has(id))return true;
+  }
+  return false;
+}
+for(const f of cfg.foreign||[]){
+  if(got.has(f.id))continue;
+  try{await fremdLaden(f.id,f.bases||[f.base],f.repo)}catch(e){log('WARNUNG: Addon '+f.id+' aus '+f.repo+' konnte nicht geladen werden: '+e.message)}
+  if(!got.has(f.id))log('WARNUNG: Addon '+f.id+' fehlt im Paket');
 }
 const KODI_FEST=new Set(['script.module.pil','script.module.pycryptodome']);
 let offRepo=null;
@@ -582,9 +592,9 @@ while(queue.length){
   const id=queue.shift();if(got.has(id))continue;
   let a=repo.get(id);
   if(!a){
-    if(!/^script\.module\./.test(id)||KODI_FEST.has(id)){extern.add(id);continue}
+    if(!/^script\.module\./.test(id)||KODI_FEST.has(id)){if((cfg.foreignBases||[]).length&&await fremdLaden(id,cfg.foreignBases,'Abhängigkeit aus Fremd-Repository'))continue;extern.add(id);continue}
     const off=await offizielleModule(),o=off.map.get(id);
-    if(!o){extern.add(id);continue}
+    if(!o){if((cfg.foreignBases||[]).length&&await fremdLaden(id,cfg.foreignBases,'Abhängigkeit aus Fremd-Repository'))continue;extern.add(id);continue}
     try{
       log('Lade '+id+' '+o.version+' (Abhängigkeit, offizielles Kodi-Repo)');
       const zip=await openZip(await getBlob(off.base+id+'/'+id+'-'+o.version+'.zip'));got.set(id,{id,zip});

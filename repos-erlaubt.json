@@ -6,18 +6,94 @@
    "text": "Repository der deutschen Kodi-Community Kodinerds (kodinerds.net).",
    "zip": "https://repo.kodinerds.net/addons/repository.kodinerds/repository.kodinerds-7.0.1.10.zip",
    "branches": {
+    "piers": "https://repo.kodinerds.net/addons/piers/",
     "omega": "https://repo.kodinerds.net/addons/omega/",
-    "piers": "https://repo.kodinerds.net/addons/piers/"
+    "nexus": "https://repo.kodinerds.net/addons/nexus/",
+    "matrix": "https://repo.kodinerds.net/addons/matrix/"
    },
    "addons": [
-    {"id": "plugin.video.arteplussept", "name": "Arte +7", "text": "Video-Addon für die Mediathek von ARTE.", "branches": ["omega"]},
-    {"id": "weather.dwd.icu", "name": "Weather DWD", "text": "Wetter-Addon (Deutscher Wetterdienst).", "branches": ["piers"]},
-    {"id": "skin.horizonzv", "name": "Horizon ZV", "text": "Skin (Oberfläche).", "branches": ["omega", "piers"]},
-    {"id": "skin.metis", "name": "Metis", "text": "Skin (Oberfläche).", "branches": ["piers"]},
-    {"id": "skin.estuary.modv2", "name": "Estuary MOD V2", "text": "Angepasste Version des Standard-Skins Estuary. Braucht weitere Addons, die Kodi bei Bedarf nachlädt.", "branches": ["omega", "piers"]},
-    {"id": "skin.arctic.zephyr.icu", "name": "Arctic: Zephyr ICU", "text": "Skin (Oberfläche). Braucht weitere Addons, die Kodi bei Bedarf nachlädt.", "branches": ["piers"]},
-    {"id": "service.arctic.zephyr.icu.daynight", "name": "Arctic: Zephyr ICU – Tag/Nacht-Farben", "text": "Zusatz für den Skin Arctic: Zephyr ICU.", "branches": ["piers"]},
-    {"id": "service.jellyfin.artwork.icu", "name": "ICU Jellyfin Artwork Service", "text": "Dienst für Jellyfin-Bilder, nur sinnvoll mit Jellyfin.", "branches": ["piers"]}
+    {
+     "id": "plugin.video.arteplussept",
+     "name": "Arte +7",
+     "text": "Video-Addon für die Mediathek von ARTE.",
+     "branches": [
+      "omega"
+     ]
+    },
+    {
+     "id": "weather.dwd.icu",
+     "name": "Weather DWD",
+     "text": "Wetter-Addon (Deutscher Wetterdienst).",
+     "branches": [
+      "piers"
+     ]
+    },
+    {
+     "id": "skin.horizonzv",
+     "name": "Horizon ZV",
+     "text": "Skin (Oberfläche).",
+     "branches": [
+      "omega",
+      "piers"
+     ]
+    },
+    {
+     "id": "skin.metis",
+     "name": "Metis",
+     "text": "Skin (Oberfläche).",
+     "branches": [
+      "piers"
+     ]
+    },
+    {
+     "id": "skin.estuary.modv2",
+     "name": "Estuary MOD V2",
+     "text": "Angepasste Version des Standard-Skins Estuary. Braucht weitere Addons, die Kodi bei Bedarf nachlädt.",
+     "branches": [
+      "omega",
+      "piers"
+     ]
+    },
+    {
+     "id": "skin.arctic.zephyr.icu",
+     "name": "Arctic: Zephyr ICU",
+     "text": "Skin (Oberfläche). Braucht weitere Addons, die Kodi bei Bedarf nachlädt.",
+     "branches": [
+      "piers"
+     ]
+    },
+    {
+     "id": "service.arctic.zephyr.icu.daynight",
+     "name": "Arctic: Zephyr ICU – Tag/Nacht-Farben",
+     "text": "Zusatz für den Skin Arctic: Zephyr ICU.",
+     "branches": [
+      "piers"
+     ]
+    },
+    {
+     "id": "service.jellyfin.artwork.icu",
+     "name": "ICU Jellyfin Artwork Service",
+     "text": "Dienst für Jellyfin-Bilder, nur sinnvoll mit Jellyfin.",
+     "branches": [
+      "piers"
+     ]
+    }
+   ],
+   "order": {
+    "21": [
+     "omega",
+     "nexus",
+     "matrix"
+    ],
+    "22": [
+     "piers",
+     "omega",
+     "nexus",
+     "matrix"
+    ]
+   },
+   "ausgeschlossen": [
+    "repository.collabsvito.nexus"
    ]
   }
  ]

@@ -48,20 +48,30 @@ out.repos=wantRepos;
 out.repoZips=Object.fromEntries(wantRepos.map(x=>[x,repoCat[x].zip]));
 addons.push(...wantRepos);
 const KB=KODI==='22'?'piers':'omega';
+let katalog={};
+if(fs.existsSync('repos-katalog.json')){try{katalog=JSON.parse(fs.readFileSync('repos-katalog.json','utf8')).repos||{}}catch(e){katalog={}}}
+const reihenfolge=rc=>((rc.order&&rc.order[KODI])||[KB]).filter(br=>/^https:\/\//.test((rc.branches||{})[br]||''));
 const wantFA=[...new Set(Array.isArray(req.repoAddons)?req.repoAddons.map(String):[])];
 if(wantFA.length>30)fail('Zu viele Addons aus Repositories gewählt (höchstens 30).');
-const foreign=[];
+const foreign=[],foreignBases=new Set();
 for(const id of wantFA){
   let hit=null;
   for(const rid of wantRepos){
-    const rc=repoCat[rid],a=(rc.addons||[]).find(x=>x&&x.id===id&&(!x.branches||x.branches.includes(KB)));
-    if(a&&rc.branches&&/^https:\/\//.test(rc.branches[KB]||'')){hit={id,repo:rid,base:rc.branches[KB]};break}
+    const rc=repoCat[rid];
+    if((rc.ausgeschlossen||[]).includes(id))continue;
+    const liste=(katalog[rid]&&katalog[rid].addons&&katalog[rid].addons.length)?katalog[rid].addons:(rc.addons||[]);
+    const a=liste.find(x=>x&&x.id===id);
+    if(!a)continue;
+    const brs=reihenfolge(rc).filter(br=>!a.branches||a.branches.includes(br));
+    if(brs.length){hit={id,repo:rid,bases:brs.map(br=>rc.branches[br])};break}
   }
   if(!hit)fail('Dieses Addon ist nicht erlaubt, nicht mit dem gewählten Repository verbunden oder für diese Kodi-Version nicht vorhanden: '+id);
   foreign.push(hit);
 }
+for(const rid of wantRepos)if(foreign.some(f=>f.repo===rid))for(const br of reihenfolge(repoCat[rid]))foreignBases.add(repoCat[rid].branches[br]);
 addons=addons.filter(a=>!foreign.some(f=>f.id===a));
 out.foreign=foreign;
+out.foreignBases=[...foreignBases];
 addons.push(...foreign.map(f=>f.id));
 let skin=String(req.defaultSkin||'');
 if(skin==='skin.estuary')skin='';

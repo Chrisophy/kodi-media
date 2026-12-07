@@ -169,7 +169,8 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 <div id="repoList"></div>
 <div id="repoAdd" class="hide"><label class="f" style="margin-top:12px">Addons aus den gewählten Repositories (optional)</label>
 <p class="mute" style="margin:4px 0 6px" id="repoAddNote">Diese Addons werden gleich mit eingebaut.</p>
-<div id="repoAddList"></div></div></div>
+<input type="search" id="repoQ" placeholder="Suchen …" autocomplete="off" style="margin:0 0 6px">
+<div id="repoAddList" style="max-height:380px;overflow:auto"></div></div></div>
 <label class="f">Standard-Skin beim ersten Start</label><select id="skin"></select></div>
 
 <div class="card"><h3><b>4</b>Ansicht</h3>
@@ -260,6 +261,8 @@ async function loadAddons(){
 }
 
 let RC=[];
+const BRN={piers:'Kodi 22',omega:'Kodi 21',nexus:'Kodi 20',matrix:'Kodi 19'};
+function ord(r){return(r.order&&r.order[$('kodi').value==='22'?'22':'21'])||[kb()]}
 function kb(){return $('kodi').value==='22'?'piers':'omega'}
 function renderRepoAdd(){
   const keep=new Set([...document.querySelectorAll('#repoAddList input:checked')].map(c=>c.dataset.id));
@@ -267,18 +270,27 @@ function renderRepoAdd(){
   const L=$('repoAddList');L.innerHTML='';
   for(const r of RC){
     if(!on.has(r.id))continue;
+    const o=ord(r);
     for(const a of r.addons||[]){
-      if(a.branches&&!a.branches.includes(kb()))continue;
+      const best=o.find(br=>!a.branches||a.branches.includes(br));
+      if(!best)continue;
       const l=document.createElement('label');l.className='row';
       const cb=document.createElement('input');cb.type='checkbox';cb.dataset.id=a.id;cb.dataset.name=a.name||a.id;cb.checked=keep.has(a.id);
       cb.onchange=syncSkins;
       const sp=document.createElement('span'),b=document.createElement('b'),em=document.createElement('em');
-      b.textContent=a.name||a.id;em.textContent=a.id+(a.text?' · '+a.text:'');sp.appendChild(b);sp.appendChild(em);
+      b.textContent=a.name||a.id;
+      let t=a.id+(a.text?' · '+a.text:'');
+      if(best!==o[0])t+=' · Fassung für '+(BRN[best]||best)+', kann in dieser Version Probleme machen';
+      em.textContent=t;sp.appendChild(b);sp.appendChild(em);
       l.appendChild(cb);l.appendChild(sp);L.appendChild(l);
     }
   }
   $('repoAdd').classList.toggle('hide',!L.children.length);
-  syncSkins();
+  filterRepoAdd();syncSkins();
+}
+function filterRepoAdd(){
+  const q=$('repoQ').value.trim().toLowerCase();
+  for(const l of $('repoAddList').children)l.style.display=(!q||l.textContent.toLowerCase().includes(q))?'':'none';
 }
 function syncSkins(){
   const sel=$('skin'),cur=sel.value;
@@ -293,6 +305,10 @@ async function loadRepos(){
   try{
     const r=await fetch('repos-erlaubt.json',{cache:'no-store'});if(!r.ok)return;
     RC=((await r.json()).repos||[]).filter(x=>x&&typeof x.id==='string'&&/^repository\./.test(x.id));
+    try{
+      const k=await fetch('repos-katalog.json',{cache:'no-store'});
+      if(k.ok){const kd=(await k.json()).repos||{};for(const x of RC){const ex=new Set(x.ausgeschlossen||[]);if(kd[x.id]&&(kd[x.id].addons||[]).length)x.addons=kd[x.id].addons.filter(a=>!ex.has(a.id))}}
+    }catch(e){}
     if(!RC.length)return;
     $('repoList').innerHTML='';
     for(const x of RC){
@@ -303,6 +319,7 @@ async function loadRepos(){
       l.appendChild(cb);l.appendChild(sp);$('repoList').appendChild(l);
     }
     $('kodi').addEventListener('change',renderRepoAdd);
+    $('repoQ').addEventListener('input',filterRepoAdd);
     $('repoBox').classList.remove('hide');
   }catch(e){}
 }

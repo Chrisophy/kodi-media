@@ -524,14 +524,26 @@ async function fetchAddonZip(id,version){
 const repoXml=td.decode(new Uint8Array(await(await getBlob(base+'addons.xml')).arrayBuffer()));
 const repo=new Map(parseAddonsXml(repoXml).map(a=>[a.id,a]));
 const got=new Map(),extern=new Set(),queue=[...cfg.addons];
+const umbenannt=new Set();
+async function echteId(z,fallback){
+  const e0=z.entries.find(e=>!e.name.startsWith('__MACOSX/'));
+  const folder=e0?e0.name.split('/')[0]:fallback;
+  const ae=z.byName.get(folder+'/addon.xml');
+  if(!ae)return{folder,id:fallback,xml:''};
+  const xml=td.decode(await readEntry(z,ae));
+  const m=/<addon\s[^>]*?\bid="([^"]+)"/.exec(xml);
+  return{folder,id:m?m[1]:fallback,xml};
+}
 const DESK='plugin.video.kodidesktop',SMENU='script.itspossible.start';
 async function addExtra(blob,label){
-  const z=await openZip(blob),id=z.entries[0].name.split('/')[0];
+  const z=await openZip(blob),f0=z.entries[0].name.split('/')[0];
+  const r=await echteId(z,f0),id=r.id;
+  if(id!==f0)log('HINWEIS: Ordner '+f0+' heißt in der addon.xml '+id+', es wird '+id+' verwendet');
   if(id===DESK&&!cfg.desktop){log('Zusatz übersprungen: '+id+' (Desktop-Ansicht nicht gewählt)');return}
   if(id===SMENU&&!cfg.startmenu){log('Zusatz übersprungen: '+id+' (Startmenü nicht gewählt)');return}
   if((cfg.repoAll||[]).includes(id)&&!(cfg.repos||[]).includes(id)){log('Zusatz übersprungen: '+id+' (Repository nicht gewählt)');return}
   got.set(id,{id,zip:z});log('Zusatz: '+id+' ('+label+')');
-  const e=z.byName.get(id+'/addon.xml');if(e)parseRequires(td.decode(await readEntry(z,e))).forEach(d=>queue.push(d));
+  if(r.xml)parseRequires(r.xml).forEach(d=>queue.push(d));
 }
 if(fs.existsSync('extra'))for(const f of fs.readdirSync('extra').filter(n=>n.endsWith('.zip')))await addExtra(await fs.openAsBlob('extra/'+f),f);
 for(const u of cfg.extraZipUrls||[])await addExtra(await getBlob(u),u);
@@ -589,7 +601,7 @@ async function offizielleModule(){
   return offRepo;
 }
 while(queue.length){
-  const id=queue.shift();if(got.has(id))continue;
+  const id=queue.shift();if(got.has(id)||umbenannt.has(id))continue;
   let a=repo.get(id);
   if(!a){
     if(!/^script\.module\./.test(id)||KODI_FEST.has(id)){if((cfg.foreignBases||[]).length&&await fremdLaden(id,cfg.foreignBases,'Abhängigkeit aus Fremd-Repository'))continue;extern.add(id);continue}
@@ -604,9 +616,12 @@ while(queue.length){
     continue;
   }
   log('Lade '+id+' '+a.version+(cfg.addons.includes(id)?'':' (Abhängigkeit)'));
-  const zip=await openZip(await fetchAddonZip(id,a.version));got.set(id,{id,zip});
-  const e=zip.byName.get(id+'/addon.xml');
-  if(e)parseRequires(td.decode(await readEntry(zip,e))).forEach(d=>queue.push(d));
+  const zip=await openZip(await fetchAddonZip(id,a.version));
+  const r=await echteId(zip,id);
+  if(r.id!==id){log('HINWEIS: '+id+' heißt in der addon.xml '+r.id+', es wird '+r.id+' verwendet');umbenannt.add(id)}
+  if(got.has(r.id))continue;
+  got.set(r.id,{id:r.id,zip});
+  if(r.xml)parseRequires(r.xml).forEach(d=>queue.push(d));
 }
 for(const id of[...extern])if(got.has(id))extern.delete(id);
 if(extern.size)log('HINWEIS: nicht im Repo und nicht in extra/: '+[...extern].join(', '));
@@ -748,7 +763,11 @@ for(const a of cfg.apks){
     Object.assign(settings,{'locale.language':'resource.language.de_de','locale.country':'Deutschland','locale.keyboardlayouts':'German QWERTZ','locale.activekeyboardlayout':'German QWERTZ','locale.audiolanguage':'default','subtitles.languages':'German'});
   }else if(cfg.german!==false)log('HINWEIS: Sprachpaket resource.language.de_de fehlt in extra/ – Deutsch wird nicht voreingestellt');
   if(cfg.guiSounds!==true)settings['audiooutput.guisoundmode']='0';
-  const addonsA=[...got.values()];
+  const addonsA=[...got.values()].filter(x=>{
+    const ok=x.zip.entries.some(e=>/^[^/]+\/addon\.xml$/.test(e.name));
+    if(!ok)log('WARNUNG: '+x.id+' hat keine addon.xml und wird nicht eingebaut');
+    return ok;
+  });
   {
     const ss=cfg.screensaver||'';let mode=null;
     if(ss==='asteroids'){

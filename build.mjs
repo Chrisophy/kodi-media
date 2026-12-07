@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import{execFileSync}from'node:child_process';
 const te=new TextEncoder(),td=new TextDecoder();
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -540,6 +541,26 @@ for(const id of cfg.repos||[]){
   if(!u){log('WARNUNG: Für das Repository '+id+' ist keine Adresse hinterlegt');continue}
   try{await addExtra(await getBlob(u),u)}catch(e){log('WARNUNG: Repository '+id+' konnte nicht geladen werden: '+e.message)}
   if(!got.has(id))log('WARNUNG: Repository '+id+' fehlt im Paket');
+}
+{
+  const fb=new Map();
+  const fremdText=async u=>{const x=new Uint8Array(await(await getBlob(u)).arrayBuffer());return td.decode(x[0]===0x1f&&x[1]===0x8b?zlib.gunzipSync(x):x)};
+  for(const f of cfg.foreign||[]){
+    if(got.has(f.id))continue;
+    try{
+      const b=f.base.endsWith('/')?f.base:f.base+'/';
+      if(!fb.has(b))fb.set(b,new Map(parseAddonsXml(await fremdText(b+'addons.xml')).map(a=>[a.id,a])));
+      const a=fb.get(b).get(f.id);
+      if(!a)throw new Error('steht nicht in der Liste des Repositorys');
+      let blob=null,last=null;
+      for(const u of[b+'zip/'+f.id+'/'+f.id+'-'+a.version+'.zip',b+f.id+'/'+f.id+'-'+a.version+'.zip']){
+        try{blob=await getBlob(u);break}catch(e){last=e}
+      }
+      if(!blob)throw last||new Error('ZIP nicht gefunden');
+      await addExtra(blob,f.repo+' '+a.version);
+    }catch(e){log('WARNUNG: Addon '+f.id+' aus '+f.repo+' konnte nicht geladen werden: '+e.message)}
+    if(!got.has(f.id))log('WARNUNG: Addon '+f.id+' fehlt im Paket');
+  }
 }
 const KODI_FEST=new Set(['script.module.pil','script.module.pycryptodome']);
 let offRepo=null;

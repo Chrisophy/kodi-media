@@ -36,17 +36,6 @@ let addons=Array.isArray(req.addons)?req.addons.map(String).filter(a=>a!=='plugi
 if(addons.length>60)fail('Zu viele Addons gewählt (höchstens 60).');
 const bad=addons.filter(a=>!allowed.has(a)||(erlaubt&&!erlaubt.has(a)));
 if(bad.length)fail('Diese Addons sind nicht erlaubt oder gibt es nicht: '+bad.slice(0,5).join(', '));
-let skin=String(req.defaultSkin||'');
-if(skin==='skin.estuary')skin='';
-if(skin&&(!allowed.has(skin)||(erlaubt&&!erlaubt.has(skin))))fail('Der gewählte Standard-Skin ist nicht erlaubt.');
-if(skin&&!addons.includes(skin))addons.unshift(skin);
-const DESK='plugin.video.kodidesktop';
-addons=addons.filter(a=>a!==DESK);
-if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false;const ST=['Ubuntu','Windows','Bunt','Dunkel'],st=String(req.desktopStyle||'');if(ST.includes(st))out.desktopStyle=st;else delete out.desktopStyle}else{delete out.desktop;delete out.desktopStyle}
-const SM='script.itspossible.start';
-addons=addons.filter(a=>a!==SM);
-if(req.startmenu===true&&req.desktop!==true){addons.push(SM);out.startmenu=true}else delete out.startmenu;
-if(['dim','black','asteroids','aus'].includes(req.screensaver))out.screensaver=req.screensaver;else delete out.screensaver;
 let repoCat={};
 if(fs.existsSync('repos-erlaubt.json')){try{for(const r of JSON.parse(fs.readFileSync('repos-erlaubt.json','utf8')).repos||[])if(r&&/^repository\.[a-z0-9._-]+$/.test(r.id)&&/^https:\/\//.test(r.zip||''))repoCat[r.id]=r}catch(e){fail('Die Datei repos-erlaubt.json ist ungültig.')}}
 const wantRepos=[...new Set(Array.isArray(req.repos)?req.repos.map(String):[])];
@@ -58,6 +47,33 @@ out.repoAll=Object.keys(repoCat);
 out.repos=wantRepos;
 out.repoZips=Object.fromEntries(wantRepos.map(x=>[x,repoCat[x].zip]));
 addons.push(...wantRepos);
+const KB=KODI==='22'?'piers':'omega';
+const wantFA=[...new Set(Array.isArray(req.repoAddons)?req.repoAddons.map(String):[])];
+if(wantFA.length>30)fail('Zu viele Addons aus Repositories gewählt (höchstens 30).');
+const foreign=[];
+for(const id of wantFA){
+  let hit=null;
+  for(const rid of wantRepos){
+    const rc=repoCat[rid],a=(rc.addons||[]).find(x=>x&&x.id===id&&(!x.branches||x.branches.includes(KB)));
+    if(a&&rc.branches&&/^https:\/\//.test(rc.branches[KB]||'')){hit={id,repo:rid,base:rc.branches[KB]};break}
+  }
+  if(!hit)fail('Dieses Addon ist nicht erlaubt, nicht mit dem gewählten Repository verbunden oder für diese Kodi-Version nicht vorhanden: '+id);
+  foreign.push(hit);
+}
+addons=addons.filter(a=>!foreign.some(f=>f.id===a));
+out.foreign=foreign;
+addons.push(...foreign.map(f=>f.id));
+let skin=String(req.defaultSkin||'');
+if(skin==='skin.estuary')skin='';
+if(skin&&!foreign.some(f=>f.id===skin)&&(!allowed.has(skin)||(erlaubt&&!erlaubt.has(skin))))fail('Der gewählte Standard-Skin ist nicht erlaubt.');
+if(skin&&!addons.includes(skin))addons.unshift(skin);
+const DESK='plugin.video.kodidesktop';
+addons=addons.filter(a=>a!==DESK);
+if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false;const ST=['Ubuntu','Windows','Bunt','Dunkel'],st=String(req.desktopStyle||'');if(ST.includes(st))out.desktopStyle=st;else delete out.desktopStyle}else{delete out.desktop;delete out.desktopStyle}
+const SM='script.itspossible.start';
+addons=addons.filter(a=>a!==SM);
+if(req.startmenu===true&&req.desktop!==true){addons.push(SM);out.startmenu=true}else delete out.startmenu;
+if(['dim','black','asteroids','aus'].includes(req.screensaver))out.screensaver=req.screensaver;else delete out.screensaver;
 out.addons=[...new Set(addons)];
 out.defaultSkin=skin;
 const want=Array.isArray(req.abis)&&req.abis.length?req.abis.filter(x=>['arm64-v8a','armeabi-v7a'].includes(x)):['arm64-v8a'];

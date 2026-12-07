@@ -166,7 +166,10 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 <div id="list"></div>
 <div id="repoBox" class="hide" style="margin-top:16px"><label class="f">Zusätzliche Repositories (optional)</label>
 <p class="mute" style="margin:4px 0 6px">Es wird nur das Repository eingebaut. Die Addons daraus installierst du später selbst in Kodi unter „Addons“ → „Aus Repository installieren“. Für Repositories von anderen und deren Inhalte sind allein deren Betreiber verantwortlich.</p>
-<div id="repoList"></div></div>
+<div id="repoList"></div>
+<div id="repoAdd" class="hide"><label class="f" style="margin-top:12px">Addons aus den gewählten Repositories (optional)</label>
+<p class="mute" style="margin:4px 0 6px" id="repoAddNote">Diese Addons werden gleich mit eingebaut.</p>
+<div id="repoAddList"></div></div></div>
 <label class="f">Standard-Skin beim ersten Start</label><select id="skin"></select></div>
 
 <div class="card"><h3><b>4</b>Ansicht</h3>
@@ -256,19 +259,50 @@ async function loadAddons(){
   }catch(e){$('st').textContent='Die Addon-Liste konnte nicht geladen werden. Bitte später noch einmal versuchen.'}
 }
 
+let RC=[];
+function kb(){return $('kodi').value==='22'?'piers':'omega'}
+function renderRepoAdd(){
+  const keep=new Set([...document.querySelectorAll('#repoAddList input:checked')].map(c=>c.dataset.id));
+  const on=new Set([...document.querySelectorAll('#repoList input:checked')].map(c=>c.dataset.id));
+  const L=$('repoAddList');L.innerHTML='';
+  for(const r of RC){
+    if(!on.has(r.id))continue;
+    for(const a of r.addons||[]){
+      if(a.branches&&!a.branches.includes(kb()))continue;
+      const l=document.createElement('label');l.className='row';
+      const cb=document.createElement('input');cb.type='checkbox';cb.dataset.id=a.id;cb.dataset.name=a.name||a.id;cb.checked=keep.has(a.id);
+      cb.onchange=syncSkins;
+      const sp=document.createElement('span'),b=document.createElement('b'),em=document.createElement('em');
+      b.textContent=a.name||a.id;em.textContent=a.id+(a.text?' · '+a.text:'');sp.appendChild(b);sp.appendChild(em);
+      l.appendChild(cb);l.appendChild(sp);L.appendChild(l);
+    }
+  }
+  $('repoAdd').classList.toggle('hide',!L.children.length);
+  syncSkins();
+}
+function syncSkins(){
+  const sel=$('skin'),cur=sel.value;
+  [...sel.options].filter(o=>o.dataset.fr).forEach(o=>o.remove());
+  for(const c of document.querySelectorAll('#repoAddList input:checked')){
+    if(!c.dataset.id.startsWith('skin.'))continue;
+    const o=document.createElement('option');o.value=c.dataset.id;o.dataset.fr='1';o.textContent=c.dataset.name;sel.appendChild(o);
+  }
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+}
 async function loadRepos(){
   try{
     const r=await fetch('repos-erlaubt.json',{cache:'no-store'});if(!r.ok)return;
-    const L=((await r.json()).repos||[]).filter(x=>x&&typeof x.id==='string'&&/^repository\./.test(x.id));
-    if(!L.length)return;
+    RC=((await r.json()).repos||[]).filter(x=>x&&typeof x.id==='string'&&/^repository\./.test(x.id));
+    if(!RC.length)return;
     $('repoList').innerHTML='';
-    for(const x of L){
+    for(const x of RC){
       const l=document.createElement('label');l.className='row';
-      const cb=document.createElement('input');cb.type='checkbox';cb.dataset.id=x.id;
+      const cb=document.createElement('input');cb.type='checkbox';cb.dataset.id=x.id;cb.onchange=renderRepoAdd;
       const sp=document.createElement('span'),b=document.createElement('b'),em=document.createElement('em');
       b.textContent=x.name||x.id;em.textContent=x.text||x.id;sp.appendChild(b);sp.appendChild(em);
       l.appendChild(cb);l.appendChild(sp);$('repoList').appendChild(l);
     }
+    $('kodi').addEventListener('change',renderRepoAdd);
     $('repoBox').classList.remove('hide');
   }catch(e){}
 }
@@ -353,7 +387,7 @@ $('go').onclick=()=>{
   if($('kodi').value==='22')req.kodi='22';
   if($('desk').checked){req.desktop=true;req.desktopStyle=$('dstyle').value}
   if($('smenu').checked&&!$('desk').checked)req.startmenu=true;
-  const rp=[...document.querySelectorAll('#repoList input:checked')].map(c=>c.dataset.id);if(rp.length)req.repos=rp;
+  const rp=[...document.querySelectorAll('#repoList input:checked')].map(c=>c.dataset.id);if(rp.length)req.repos=rp;const ra=[...document.querySelectorAll('#repoAddList input:checked')].map(c=>c.dataset.id);if(rp.length&&ra.length)req.repoAddons=ra;
   if($('ss').value)req.screensaver=$('ss').value;
   if($('pkg').value.trim())req.package=$('pkg').value.trim();
   for(const [i,k] of [['iu','iconUrl'],['bu','bannerUrl'],['su','splashUrl']])if($(i).value.trim())req[k]=$(i).value.trim();

@@ -528,11 +528,19 @@ async function addExtra(blob,label){
   const z=await openZip(blob),id=z.entries[0].name.split('/')[0];
   if(id===DESK&&!cfg.desktop){log('Zusatz übersprungen: '+id+' (Desktop-Ansicht nicht gewählt)');return}
   if(id===SMENU&&!cfg.startmenu){log('Zusatz übersprungen: '+id+' (Startmenü nicht gewählt)');return}
+  if((cfg.repoAll||[]).includes(id)&&!(cfg.repos||[]).includes(id)){log('Zusatz übersprungen: '+id+' (Repository nicht gewählt)');return}
   got.set(id,{id,zip:z});log('Zusatz: '+id+' ('+label+')');
   const e=z.byName.get(id+'/addon.xml');if(e)parseRequires(td.decode(await readEntry(z,e))).forEach(d=>queue.push(d));
 }
 if(fs.existsSync('extra'))for(const f of fs.readdirSync('extra').filter(n=>n.endsWith('.zip')))await addExtra(await fs.openAsBlob('extra/'+f),f);
 for(const u of cfg.extraZipUrls||[])await addExtra(await getBlob(u),u);
+for(const id of cfg.repos||[]){
+  if(got.has(id))continue;
+  const u=(cfg.repoZips||{})[id];
+  if(!u){log('WARNUNG: Für das Repository '+id+' ist keine Adresse hinterlegt');continue}
+  try{await addExtra(await getBlob(u),u)}catch(e){log('WARNUNG: Repository '+id+' konnte nicht geladen werden: '+e.message)}
+  if(!got.has(id))log('WARNUNG: Repository '+id+' fehlt im Paket');
+}
 const KODI_FEST=new Set(['script.module.pil','script.module.pycryptodome']);
 let offRepo=null;
 async function offizielleModule(){

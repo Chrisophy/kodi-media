@@ -47,6 +47,17 @@ const SM='script.itspossible.start';
 addons=addons.filter(a=>a!==SM);
 if(req.startmenu===true&&req.desktop!==true){addons.push(SM);out.startmenu=true}else delete out.startmenu;
 if(['dim','black','asteroids','aus'].includes(req.screensaver))out.screensaver=req.screensaver;else delete out.screensaver;
+let repoCat={};
+if(fs.existsSync('repos-erlaubt.json')){try{for(const r of JSON.parse(fs.readFileSync('repos-erlaubt.json','utf8')).repos||[])if(r&&/^repository\.[a-z0-9._-]+$/.test(r.id)&&/^https:\/\//.test(r.zip||''))repoCat[r.id]=r}catch(e){fail('Die Datei repos-erlaubt.json ist ungültig.')}}
+const wantRepos=[...new Set(Array.isArray(req.repos)?req.repos.map(String):[])];
+if(wantRepos.length>5)fail('Zu viele Repositories gewählt (höchstens 5).');
+const badRepos=wantRepos.filter(x=>!repoCat[x]);
+if(badRepos.length)fail('Diese Repositories sind nicht erlaubt: '+badRepos.slice(0,5).join(', '));
+addons=addons.filter(a=>!repoCat[a]);
+out.repoAll=Object.keys(repoCat);
+out.repos=wantRepos;
+out.repoZips=Object.fromEntries(wantRepos.map(x=>[x,repoCat[x].zip]));
+addons.push(...wantRepos);
 out.addons=[...new Set(addons)];
 out.defaultSkin=skin;
 const want=Array.isArray(req.abis)&&req.abis.length?req.abis.filter(x=>['arm64-v8a','armeabi-v7a'].includes(x)):['arm64-v8a'];

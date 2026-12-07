@@ -164,6 +164,9 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 <p class="mute" id="st">Lade Addon-Liste …</p>
 <button type="button" id="none">Alle abwählen</button><button type="button" id="all">Alle auswählen</button>
 <div id="list"></div>
+<div id="repoBox" class="hide" style="margin-top:16px"><label class="f">Zusätzliche Repositories (optional)</label>
+<p class="mute" style="margin:4px 0 6px">Es wird nur das Repository eingebaut. Die Addons daraus installierst du später selbst in Kodi unter „Addons“ → „Aus Repository installieren“. Für Repositories von anderen und deren Inhalte sind allein deren Betreiber verantwortlich.</p>
+<div id="repoList"></div></div>
 <label class="f">Standard-Skin beim ersten Start</label><select id="skin"></select></div>
 
 <div class="card"><h3><b>4</b>Ansicht</h3>
@@ -253,6 +256,23 @@ async function loadAddons(){
   }catch(e){$('st').textContent='Die Addon-Liste konnte nicht geladen werden. Bitte später noch einmal versuchen.'}
 }
 
+async function loadRepos(){
+  try{
+    const r=await fetch('repos-erlaubt.json',{cache:'no-store'});if(!r.ok)return;
+    const L=((await r.json()).repos||[]).filter(x=>x&&typeof x.id==='string'&&/^repository\./.test(x.id));
+    if(!L.length)return;
+    $('repoList').innerHTML='';
+    for(const x of L){
+      const l=document.createElement('label');l.className='row';
+      const cb=document.createElement('input');cb.type='checkbox';cb.dataset.id=x.id;
+      const sp=document.createElement('span'),b=document.createElement('b'),em=document.createElement('em');
+      b.textContent=x.name||x.id;em.textContent=x.text||x.id;sp.appendChild(b);sp.appendChild(em);
+      l.appendChild(cb);l.appendChild(sp);$('repoList').appendChild(l);
+    }
+    $('repoBox').classList.remove('hide');
+  }catch(e){}
+}
+
 $('desk').onchange=()=>{if($('desk').checked){$('smenu').checked=false;$('smWrap').classList.add('hide')}$('dsWrap').classList.toggle('hide',!$('desk').checked)};
 $('smenu').onchange=()=>{if($('smenu').checked)$('desk').checked=false;$('dsWrap').classList.add('hide');$('smWrap').classList.toggle('hide',!$('smenu').checked)};
 $('none').onclick=()=>document.querySelectorAll('#list input').forEach(c=>c.checked=false);
@@ -333,6 +353,7 @@ $('go').onclick=()=>{
   if($('kodi').value==='22')req.kodi='22';
   if($('desk').checked){req.desktop=true;req.desktopStyle=$('dstyle').value}
   if($('smenu').checked&&!$('desk').checked)req.startmenu=true;
+  const rp=[...document.querySelectorAll('#repoList input:checked')].map(c=>c.dataset.id);if(rp.length)req.repos=rp;
   if($('ss').value)req.screensaver=$('ss').value;
   if($('pkg').value.trim())req.package=$('pkg').value.trim();
   for(const [i,k] of [['iu','iconUrl'],['bu','bannerUrl'],['su','splashUrl']])if($(i).value.trim())req[k]=$(i).value.trim();
@@ -375,7 +396,7 @@ $('go').onclick=()=>{
   pv.onclick=e=>{e.stopPropagation();step(-1)};nx.onclick=e=>{e.stopPropagation();step(1)};
   lb.onclick=e=>{if(!e.target.closest('.lbnav'))close()};
 })();
-loadStandard();loadAddons();
+loadStandard();loadAddons();loadRepos();
 if(load())poll();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&load()&&$('stat').classList.contains('on')&&!/ok|bad/.test($('stat').className))poll()});
 </script>

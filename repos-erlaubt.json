@@ -1,0 +1,10 @@
+{
+ "repos": [
+  {
+   "id": "repository.kodinerds",
+   "name": "Kodinerds Addon Repo",
+   "text": "Repository der deutschen Kodi-Community Kodinerds (kodinerds.net): Skins und einzelne Addons.",
+   "zip": "https://repo.kodinerds.net/addons/repository.kodinerds/repository.kodinerds-7.0.1.10.zip"
+  }
+ ]
+}

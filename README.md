@@ -1,4 +1,4 @@
-<img width="650" height="650" alt="icon" src="https://raw.githubusercontent.com/Chrisophy/kodi-media/main/splash.png" />
+<img width="650" height="650" alt="icon" src="https://raw.githubusercontent.com/Chrisophy/kodi-media/main/icon.png" />
 
 
 # IT('s) Possible – Kodi für Android
@@ -71,11 +71,11 @@ Fire TV und Android TV: Mit der App **Downloader** den APK-Link von der Webseite
 
 ## Mitwirkende
 Team IT('s) Possible 
-	¬ kato14
-  ¬ kangool
-  ¬ stonetester
-  ¬ mr-evil1
-  ¬ zusatzmetall
+- kato14
+- kangool
+- stonetester
+- mr-evil1
+- zusatzmetall
   
 Addon-Repo: [mr-evil1/kodi-media-repo](https://github.com/mr-evil1/kodi-media-repo).
 

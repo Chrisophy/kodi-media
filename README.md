@@ -70,7 +70,7 @@ Fire TV und Android TV: Mit der App **Downloader** den APK-Link von der Webseite
 - Ohne eigenen Paketnamen heißt die App `de.itspossible.media`. Die Kodi-22-Vorabversion bekommt `de.itspossible.media.pre`, damit sie neben der stabilen Version installiert werden kann.
 
 ## Mitwirkende
-Team IT('s) Possible [kato, kangool, stonetester, mr-evil1 und zusatzmetall]
+Team IT('s) Possible [ kato14, kangool, stonetester, mr-evil1 und zusatzmetall ]
 Addon-Repo: [mr-evil1/kodi-media-repo](https://github.com/mr-evil1/kodi-media-repo).
 
 ## Lizenz und Hinweise

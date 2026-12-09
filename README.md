@@ -16,7 +16,7 @@ Eine deutsche Kodi-Version mit eigenem Namen, eigenen Bildern und den Addons aus
 ## Was ist drin?
 
 - **Kodi 21.3 (stabil, empfohlen)** als Basis. Zusätzlich gibt es **Kodi 22 als Vorabversion**. Sie ist neuer, aber noch nicht fertig und läuft nicht auf allen Geräten. Wenn sie bei dir nicht startet, nimm Kodi 21.3.
-- Umbenannt in „IT('s) Possible“ (Name, App-Symbol, TV-Banner, Startbild und alle Bilder in der App). Name, Bilder und Paketname kannst du bei der eigenen Bestellung frei wählen.
+- Umbenannt in „ITs Possible“ (Name, App-Symbol, TV-Banner, Startbild und alle Bilder in der App). Name, Bilder und Paketname kannst du bei der eigenen Bestellung frei wählen.
 - Schon eingestellt: Sprache Deutsch, Region Deutschland, QWERTZ-Tastatur, deutsche Audio- und Untertitelsprache und „Unbekannte Quellen“ an. Klick-Töne im Menü sind aus.
 - Der **IT('s) Possible Wizard** ist enthalten. Wie er bedient wird, steht in der [Buildbauer-Anleitung](https://chrisophy.github.io/KSG/buildbauer.html). Auf der Webseite gibt es eine Bildvorschau.
 - Unsere Addons und der Skin „IT('s) Possible“ sind einfach zu integrieren. Hilfsbibliotheken werden automatisch ergänzt.

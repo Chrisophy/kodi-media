@@ -77,7 +77,7 @@ Team IT('s) Possible
 - mr-evil1
 - zusatzmetall
   
-Addon-Repo: [mr-evil1/kodi-media-repo](https://github.com/mr-evil1/kodi-media-repo).
+Addon-Repo: [https://bu4s.short.gy/kodimedia](https://bu4s.short.gy/kodimedia)
 
 ## Lizenz und Hinweise
 Kodi steht unter der GPL-2.0-or-later. Der Quellcode von Kodi ist unter https://github.com/xbmc/xbmc verfügbar. Dieses Projekt verändert nur die fertige APK (Name, Bilder, Voreinstellungen, eingebettete Addons). Für die Addons gelten die Lizenzen ihrer jeweiligen Autoren.

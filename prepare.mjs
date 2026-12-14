@@ -79,7 +79,7 @@ if(skin&&!foreign.some(f=>f.id===skin)&&(!allowed.has(skin)||(erlaubt&&!erlaubt.
 if(skin&&!addons.includes(skin))addons.unshift(skin);
 const DESK='plugin.video.kodidesktop';
 addons=addons.filter(a=>a!==DESK);
-if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false;const ST=['Ubuntu','Windows','Bunt','Dunkel'],st=String(req.desktopStyle||'');if(ST.includes(st))out.desktopStyle=st;else delete out.desktopStyle}else{delete out.desktop;delete out.desktopStyle}
+if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false;const ST=['Ubuntu','Windows','Bunt','Dunkel','Retro','Grafit','Konsole','Bergsee','mr-evil1 Links','mr-evil1 Pillen','mr-evil1 Unten','mr-evil1 Reiter','mr-evil1 Mitte','IT(\'s) Possible Startmenü'],st=String(req.desktopStyle||'');if(ST.includes(st))out.desktopStyle=st;else delete out.desktopStyle}else{delete out.desktop;delete out.desktopStyle}
 const SM='script.itspossible.start';
 addons=addons.filter(a=>a!==SM);
 if(req.startmenu===true&&req.desktop!==true){addons.push(SM);out.startmenu=true}else delete out.startmenu;

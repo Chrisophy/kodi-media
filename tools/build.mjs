@@ -534,13 +534,14 @@ async function echteId(z,fallback){
   const m=/<addon\s[^>]*?\bid="([^"]+)"/.exec(xml);
   return{folder,id:m?m[1]:fallback,xml};
 }
-const DESK='plugin.video.kodidesktop',SMENU='script.itspossible.start';
+const DESK='plugin.video.kodidesktop',SMENU='script.itspossible.start',OWNB='script.itspossible.ownbuild';
 async function addExtra(blob,label){
   const z=await openZip(blob),f0=z.entries[0].name.split('/')[0];
   const r=await echteId(z,f0),id=r.id;
   if(id!==f0)log('HINWEIS: Ordner '+f0+' heißt in der addon.xml '+id+', es wird '+id+' verwendet');
   if(id===DESK&&!cfg.desktop){log('Zusatz übersprungen: '+id+' (Desktop-Ansicht nicht gewählt)');return}
   if(id===SMENU&&!cfg.startmenu){log('Zusatz übersprungen: '+id+' (Startmenü nicht gewählt)');return}
+  if(id===OWNB&&!(cfg.ownBuild&&cfg.ownBuild.url)){log('Zusatz übersprungen: '+id+' (kein eigener Build)');return}
   if((cfg.repoAll||[]).includes(id)&&!(cfg.repos||[]).includes(id)){log('Zusatz übersprungen: '+id+' (Repository nicht gewählt)');return}
   got.set(id,{id,zip:z});log('Zusatz: '+id+' ('+label+')');
   if(r.xml)parseRequires(r.xml).forEach(d=>queue.push(d));
@@ -638,6 +639,13 @@ if(cfg.desktop){
   }
 }
 
+if(cfg.ownBuild&&cfg.ownBuild.url){
+  if(!got.has(OWNB))log('WARNUNG: Addon für den eigenen Build fehlt (extra/) – der Build wird nicht angeboten');
+  else{
+    extraFiles['assets/addons/'+OWNB+'/ownbuild.json']=JSON.stringify({v:1,name:cfg.name,url:cfg.ownBuild.url});
+    log('Eigener Build hinterlegt: '+new URL(cfg.ownBuild.url).hostname);
+  }
+}
 if(cfg.startmenu){
   if(!got.has(SMENU))log('WARNUNG: Startmenü-Addon fehlt (extra/) – Startmenü wird nicht eingerichtet');
   else{

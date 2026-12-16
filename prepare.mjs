@@ -23,7 +23,7 @@ out.kodi=KODI;out.fileTag=KODI==='22'?'-Kodi22':'';
 out.versionName=t.year+'.'+t.month+'.'+t.day;out.versionCode=Number(t.year+t.month+t.day+t.hour)}
 let name=String(req.name||'').trim();
 if(name){
-  if(name.length>30||!/^[\p{L}\p{N} ._-]+$/u.test(name))fail('Der App-Name darf höchstens 30 Zeichen haben und nur Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich und Unterstrich enthalten.');
+  if(name.length>30||!/^[\p{L}\p{N} ._'()-]+$/u.test(name))fail('Der App-Name darf höchstens 30 Zeichen haben und nur Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich, Unterstrich, Apostroph und Klammern enthalten.');
   out.name=name;
 }
 const pkg=String(req.package||'').trim();
@@ -79,10 +79,21 @@ if(skin&&!foreign.some(f=>f.id===skin)&&(!allowed.has(skin)||(erlaubt&&!erlaubt.
 if(skin&&!addons.includes(skin))addons.unshift(skin);
 const DESK='plugin.video.kodidesktop';
 addons=addons.filter(a=>a!==DESK);
-if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false;const ST=['Ubuntu','Windows','Bunt','Dunkel','Retro','Grafit','Konsole','Bergsee','mr-evil1 Links','mr-evil1 Pillen','mr-evil1 Unten','mr-evil1 Reiter','mr-evil1 Mitte','IT(\'s) Possible Startmenü'],st=String(req.desktopStyle||'');if(ST.includes(st))out.desktopStyle=st;else delete out.desktopStyle}else{delete out.desktop;delete out.desktopStyle}
+if(req.desktop===true){addons.push(DESK);out.desktop=true;out.desktopAutostart=req.desktopAutostart!==false;const st=String(req.desktopStyle||'').trim();if(/^[\p{L}\p{N} '()._-]{1,40}$/u.test(st))out.desktopStyle=st;else delete out.desktopStyle}else{delete out.desktop;delete out.desktopStyle}
 const SM='script.itspossible.start';
 addons=addons.filter(a=>a!==SM);
 if(req.startmenu===true&&req.desktop!==true){addons.push(SM);out.startmenu=true}else delete out.startmenu;
+const OWNB='script.itspossible.ownbuild';
+addons=addons.filter(a=>a!==OWNB);
+delete out.ownBuild;
+if(req.buildUrl!==undefined&&req.buildUrl!==null&&String(req.buildUrl).trim()!==''){
+  const bu=String(req.buildUrl).trim();
+  if(/[\p{L}\p{N}]*itspossible/iu.test(out.name.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')))fail('Für einen eigenen Build muss der App-Name geändert werden. Der Name IT(\'s) Possible ist dafür nicht erlaubt.');
+  let u=null;try{u=new URL(bu)}catch(e){}
+  const h=u?u.hostname.toLowerCase():'';
+  if(bu.length>400||!u||u.protocol!=='https:'||u.username||u.password||u.port&&u.port!=='443'||!h.includes('.')||/^[\d.]+$/.test(h)||h.includes(':')||h.startsWith('[')||/(^|\.)(localhost|local|internal|lan|home|test|invalid)$/.test(h))fail('Der Link zum eigenen Build ist ungültig. Er muss mit https:// beginnen und auf eine normale Internetadresse zeigen.');
+  out.ownBuild={url:u.href};
+}
 if(['dim','black','asteroids','aus'].includes(req.screensaver))out.screensaver=req.screensaver;else delete out.screensaver;
 out.addons=[...new Set(addons)];
 out.defaultSkin=skin;

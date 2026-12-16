@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#040605">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IT('s) Possible"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Dein eigenes deutsches Kodi als APK: Addons und Look auswählen, bauen lassen, installieren. Du brauchst nur ein kostenloses GitHub-Konto.">
 <meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="IT('s) Possible">
 <meta property="og:title" content="IT('s) Possible – dein eigenes Kodi für Android">
@@ -80,6 +83,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;word
 .sty .zoom{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0;margin:0;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1;display:grid;place-content:center}
 .lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:14px;flex-direction:column;gap:12px}
 .lb.hide{display:none}
+.pwa{margin:0 0 16px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#0a100b;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pwa p{margin:0;flex:1 1 200px;color:var(--mu);font-size:13px;line-height:1.45}.pwa button{flex:0 0 auto;padding:11px 16px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;border:0;color:#041006;background:var(--grad)}.pwa.hide{display:none}
 .disc{margin:0 0 16px;padding:11px 14px;border:1px solid rgba(240,255,60,.35);border-radius:12px;background:rgba(240,255,60,.06);color:var(--mu);font-size:13px;line-height:1.5}.disc b{color:var(--y)}
 .gal .sty{cursor:zoom-in;border-color:#223326}.gal .sty img{opacity:1}.lbnav{display:flex;gap:14px}.lbnav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0}details.pvw{margin:2px 0 14px;border:1px solid #39ff5a;border-radius:12px;background:rgba(57,255,90,.07);box-shadow:0 0 18px -8px rgba(57,255,90,.7)}details.pvw summary{cursor:pointer;font-weight:800;font-size:15px;color:#39ff5a;padding:13px 14px;list-style:none;display:flex;align-items:center;gap:10px}details.pvw summary::-webkit-details-marker{display:none}details.pvw summary::before{content:"\25B6";font-size:12px;transition:transform .15s}details.pvw[open] summary::before{transform:rotate(90deg)}details.pvw .pvb{padding:0 12px 12px}details.pvw .styles{margin-top:8px}
 .lb img{max-width:100%;max-height:78vh;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 20px 60px -10px #000}
@@ -94,6 +98,7 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 <h1 class="vh">IT('s) Possible Kodi</h1>
 <p class="sub"><b>Kodi für Android, komplett auf Deutsch, mit unseren Addons. Sofort herunterladen oder dir deine eigene Version bauen lassen. Alles auf dieser Seite.</b></p>
 <p class="disc"><b>Wichtig:</b> Wir übernehmen keine Verantwortung, keine Garantie und keine Haftung für irgendetwas. Das gilt zum Beispiel für Fehler, Ausfälle, Datenverlust, Schäden an Geräten und für Inhalte von Addons. Die Nutzung erfolgt auf eigene Gefahr.</p>
+<div class="pwa hide" id="pwaBox"><p id="pwaTx">Diese Seite lässt sich wie eine App auf deinem Gerät installieren.</p><button type="button" id="pwaBtn">Als App installieren</button></div>
 
 <div class="card" id="stat">
   <h2 id="stT">Dein Auftrag</h2>
@@ -145,6 +150,10 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 <div class="card"><h3><b>1</b>Name</h3>
 <label class="f">App-Name (frei wählbar)</label><input type="text" id="name" value="IT('s) Possible" maxlength="30">
 <p class="mute" style="margin:6px 0 0;font-size:13px">So heißt die App auf deinem Gerät. Trag hier einfach deinen eigenen Namen ein.</p>
+<details class="pvw adv" style="margin-top:14px"><summary>Eigenen Build einbinden (Link zu einer Build-ZIP)</summary><div class="pvb">
+<p class="mute" style="margin:6px 0 0;font-size:13px">Du hast einen eigenen Kodi-Build als ZIP im Internet liegen? Trag hier den Link ein. Er wird <b>nicht von uns geladen</b>. Nach der Installation der App fragt sie dich beim ersten Start, ob der Build heruntergeladen und installiert werden soll. Du findest das danach auch unter „Programme“ als „Eigener Build“.</p>
+<label class="f">Link zum Build (https://…)</label><input type="text" id="burl" autocapitalize="none" spellcheck="false" placeholder="https://…/mein-build.zip">
+<p class="mute" style="margin:8px 0 0;font-size:13px"><b>Wichtig:</b> Dafür musst du oben einen <b>eigenen App-Namen</b> eintragen, der Name IT('s) Possible ist für fremde Builds nicht erlaubt. Der Build muss die Ordner „addons“ und „userdata“ enthalten. Für den Inhalt des Builds und seine Quelle bist du allein verantwortlich, wir prüfen ihn nicht.</p></div></details>
 <details class="pvw adv" style="margin-top:14px"><summary>Mehr Möglichkeiten: eigenes Symbol, Banner, Startbild und Paketname</summary><div class="pvb">
 <label class="f">Paketname (leer = Standard)</label><input type="text" id="pkg" autocapitalize="none" spellcheck="false" placeholder="de.meinname.kodi">
 <p class="mute" style="margin:14px 0 0">Eigene Bilder (optional): Link zu einem PNG, JPG oder WebP, höchstens 3 MB, beginnt mit https://. Leer = Standardbild.</p>
@@ -414,7 +423,13 @@ $('stNew').onclick=()=>{save(null);stopPoll();$('stat').className='card';const c
 $('go').onclick=()=>{
   const name=$('name').value.trim();
   if(!name){alert('Bitte einen App-Namen eingeben.');return}
-  if(name.length>30||!/^[\p{L}\p{N} ._-]+$/u.test(name)){alert('Der App-Name darf höchstens 30 Zeichen haben und nur Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich und Unterstrich enthalten.');return}
+  if(name.length>30||!/^[\p{L}\p{N} ._'()-]+$/u.test(name)){alert('Der App-Name darf höchstens 30 Zeichen haben und nur Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich, Unterstrich, Apostroph und Klammern enthalten.');return}
+  const burl=$('burl').value.trim();
+  if(burl){
+    if(/itspossible/.test(name.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''))){alert('Für einen eigenen Build muss der App-Name geändert werden. Der Name IT(\'s) Possible ist dafür nicht erlaubt.');const n=$('name');n.scrollIntoView({behavior:'smooth',block:'center'});n.focus();return}
+    let uu=null;try{uu=new URL(burl)}catch(e){}
+    if(!uu||uu.protocol!=='https:'||burl.length>400){alert('Der Link zum Build muss mit https:// beginnen.');$('burl').focus();return}
+  }
   const req={name,addons:[...document.querySelectorAll('#list input:checked')].map(c=>c.dataset.id),defaultSkin:$('skin').value,abis:{a:['arm64-v8a'],b:['armeabi-v7a'],ab:['arm64-v8a','armeabi-v7a']}[$('abi').value]};
   if($('kodi').value==='22')req.kodi='22';
   if($('desk').checked){req.desktop=true;req.desktopStyle=$('dstyle').value}
@@ -422,6 +437,7 @@ $('go').onclick=()=>{
   const rp=[...document.querySelectorAll('#repoList input:checked')].map(c=>c.dataset.id);if(rp.length)req.repos=rp;const ra=[...document.querySelectorAll('#repoAddList input:checked')].map(c=>c.dataset.id);if(rp.length&&ra.length)req.repoAddons=ra;
   if($('ss').value)req.screensaver=$('ss').value;
   if($('pkg').value.trim())req.package=$('pkg').value.trim();
+  if(burl)req.buildUrl=burl;
   for(const [i,k] of [['iu','iconUrl'],['bu','bannerUrl'],['su','splashUrl']])if($(i).value.trim())req[k]=$(i).value.trim();
   const al='abcdefghjkmnpqrstuvwxyz23456789';
   const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>al[b%al.length]).join('');
@@ -434,6 +450,21 @@ $('go').onclick=()=>{
   later(15000);
 };
 
+
+(function(){
+  const box=$('pwaBox'),btn=$('pwaBtn'),tx=$('pwaTx');
+  let dp=null;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if('serviceWorker' in navigator&&window.isSecureContext){
+    window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+  }
+  if(standalone)return;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;box.classList.remove('hide')});
+  window.addEventListener('appinstalled',()=>{dp=null;box.classList.add('hide')});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  if(ios){tx.textContent='Zum Installieren: unten auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.';btn.classList.add('hide');btn.style.display='none';box.classList.remove('hide')}
+  btn.onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;box.classList.add('hide')};
+})();
 
 (function(){
   const sel=$('dstyle'),box=$('styles'),lb=document.createElement('div'),li=document.createElement('img'),lp=document.createElement('p');

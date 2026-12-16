@@ -1,0 +1,20 @@
+{
+  "name": "IT('s) Possible – Kodi für Android",
+  "short_name": "IT('s) Possible",
+  "description": "Dein eigenes deutsches Kodi als APK: Addons und Look auswählen, bauen lassen, installieren.",
+  "lang": "de",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#040605",
+  "theme_color": "#040605",
+  "categories": ["utilities", "entertainment"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

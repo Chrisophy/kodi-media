@@ -145,7 +145,8 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 </div>
 
 <div class="card"><h2>3 · Eigene APK bauen lassen</h2>
-<p class="mute" style="margin:0">Du wählst Name und Addons, gebaut wird in der Cloud. Dafür brauchst du ein <b>kostenloses GitHub-Konto</b> (<a href="https://github.com/signup" target="_blank" rel="noopener">hier anlegen</a>). Der Sofort-Download oben geht ohne Konto. Es stehen nur Addons aus unserem Team zur Auswahl.</p></div>
+<p class="mute" style="margin:0" id="eigTxt">Du wählst Name und Addons, gebaut wird in der Cloud. Dafür brauchst du ein <b>kostenloses GitHub-Konto</b> (<a href="https://github.com/signup" target="_blank" rel="noopener">hier anlegen</a>). Der Sofort-Download oben geht ohne Konto. Es stehen nur Addons aus unserem Team zur Auswahl.</p>
+<p class="mute" style="margin:10px 0 0" id="appHint">Ohne GitHub-Konto: Mit der App <b>Kodi bauen</b> baust du deine APK direkt auf dem Handy, Tablet oder Fire TV. <a href="https://github.com/Chrisophy/kodi-media/releases/download/bauen/Kodi-bauen.apk">App herunterladen</a> · Link für Downloader: <code>https://github.com/Chrisophy/kodi-media/releases/download/bauen/Kodi-bauen.apk</code></p></div>
 
 <div class="card"><h3><b>1</b>Name</h3>
 <label class="f">App-Name (frei wählbar)</label><input type="text" id="name" value="IT('s) Possible" maxlength="30">
@@ -220,8 +221,8 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 <p class="mute" style="margin:10px 0 0;font-size:13px">Klick-Töne im Menü sind bei uns von Anfang an aus. Alles Weitere lässt sich später in den Kodi-Einstellungen ändern.</p></div>
 
 <button class="big" id="go">APK bauen lassen</button>
-<div class="note">Du musst bei GitHub angemeldet sein. GitHub öffnet sich mit einem vorausgefüllten Ticket. Dort <b>Submit new issue</b> drücken, Text und Titel nicht ändern. Danach zurück auf diese Seite: Der Status erscheint oben von selbst und der Download-Link auch, meist nach 3 bis 10 Minuten.</div>
-<div class="note"><b>Datenschutz:</b> Wir sammeln keine persönlichen Daten. Diese Seite hat keinen eigenen Server, keine Cookies und kein Tracking. Dein Auftrag läuft als <b>öffentliches GitHub-Ticket</b>. Darin stehen nur App-Name, gewählte Addons, Einstellungen und optionale Bildlinks, dazu der Name deines GitHub-Kontos, weil du das Ticket dort abschickst. Ticket und fertige APK sind für alle sichtbar, die letzten 5 Builds bleiben online. Schreibe deshalb nichts Privates in App-Name oder Bildlinks. Deinen Status merkt sich nur dein eigener Browser.</div>
+<div class="note" id="ghNote">Du musst bei GitHub angemeldet sein. GitHub öffnet sich mit einem vorausgefüllten Ticket. Dort <b>Submit new issue</b> drücken, Text und Titel nicht ändern. Danach zurück auf diese Seite: Der Status erscheint oben von selbst und der Download-Link auch, meist nach 3 bis 10 Minuten.</div>
+<div class="note" id="dsNote"><b>Datenschutz:</b> Wir sammeln keine persönlichen Daten. Diese Seite hat keinen eigenen Server, keine Cookies und kein Tracking. Dein Auftrag läuft als <b>öffentliches GitHub-Ticket</b>. Darin stehen nur App-Name, gewählte Addons, Einstellungen und optionale Bildlinks, dazu der Name deines GitHub-Kontos, weil du das Ticket dort abschickst. Ticket und fertige APK sind für alle sichtbar, die letzten 5 Builds bleiben online. Schreibe deshalb nichts Privates in App-Name oder Bildlinks. Deinen Status merkt sich nur dein eigener Browser.</div>
 
 <script>
 const REPO='Chrisophy/kodi-media',API='https://api.github.com/repos/'+REPO,BASE='https://mr-evil1.github.io/kodi-media-repo/',PRE=[],SHOWMOD=new Set(['script.module.unlock']),KEY='its-possible-auftrag-v1';
@@ -231,6 +232,50 @@ let ADD=[];
 function mb(n){return (n/1048576).toFixed(0)+' MB'}
 function abiName(n){return /arm64/i.test(n)?'64 Bit':/armeabi|v7a/i.test(n)?'32 Bit':'APK'}
 function dlButton(a,cls){const e=document.createElement('a');e.className='btn '+(cls||'dl');e.href=a.browser_download_url;e.setAttribute('download','');e.textContent=abiName(a.name)+' herunterladen ('+mb(a.size)+')';return e}
+const KB=window.KodiBauer||null;
+let kbTimer=null,kbLog=false;
+function kbStatus(){try{return JSON.parse(KB.status())}catch(e){return null}}
+function kbBtn(txt,cls,fn){const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.textContent=txt;b.onclick=fn;return b}
+function kbBar(p){const i=$('stBar').querySelector('i');if(p==null)i.removeAttribute('style');else i.style.cssText='width:'+Math.max(3,Math.round(p*100))+'%;animation:none'}
+let kbKey='';
+function kbRender(){
+  const st=kbStatus();if(!st)return;
+  if(!st.lauf&&!st.fertig&&!st.fehler){$('stat').className='card';kbBar(null);kbKey='';return}
+  const pct=Math.round((st.anteil||0)*100),min=Math.floor((st.sekunden||0)/60);
+  const txt=(st.schritt||'')+' · '+pct+' % · seit '+min+' Min.',logTxt=(st.log||[]).join('\n');
+  const key=[st.lauf,st.fertig,st.fehler,st.meldung,(st.dateien||[]).length,st.art].join('|');
+  if(key===kbKey&&$('stat').classList.contains('on')){
+    if(st.lauf){$('stX').textContent=txt;kbBar(st.anteil||0)}
+    const pr=$('kbPre');if(pr&&pr.textContent!==logTxt)pr.textContent=logTxt;
+    return;
+  }
+  kbKey=key;
+  const extra=[];
+  if(st.meldung){const m=document.createElement('p');m.className='mute';m.style.margin='12px 0 0';m.style.color='#dff7e2';m.textContent=st.meldung;extra.push(m)}
+  const lg=document.createElement('details');lg.open=kbLog;lg.ontoggle=()=>{kbLog=lg.open};
+  const sm=document.createElement('summary');sm.textContent='Protokoll';sm.style.cssText='cursor:pointer;margin-top:12px;color:var(--mu)';
+  const pre=document.createElement('pre');pre.id='kbPre';pre.style.cssText='white-space:pre-wrap;font-size:11px;max-height:260px;overflow:auto;background:#050806;border-radius:8px;padding:8px;margin:6px 0 0';pre.textContent=logTxt;
+  lg.appendChild(sm);lg.appendChild(pre);
+  if(st.lauf){
+    setStat('wait',st.art==='laden'?'APK wird geladen':'Deine APK wird gebaut',txt,(st.anteil||0)<0.3?1:2,[kbBtn('Abbrechen','',()=>{KB.abbrechen();kbKey='';kbRender()}),...extra,lg],true);
+    kbBar(st.anteil||0);
+  }else if(st.fertig){
+    kbBar(null);
+    const L=[];
+    (st.dateien||[]).forEach((d,i)=>{
+      const w=abiName(d.abi||d.name);
+      L.push(kbBtn('Installieren'+(st.dateien.length>1?' ('+w+')':'')+' · '+d.mb+' MB',d.passt||st.dateien.length===1?'big':'',()=>{const r=KB.installieren(i);if(r)alert(r);kbRender()}));
+      L.push(kbBtn('Teilen'+(st.dateien.length>1?' ('+w+')':''),'',()=>{const r=KB.teilen(i);if(r)alert(r)}));
+    });
+    setStat('ok',st.art==='laden'?'Download fertig':'Fertig: deine APK','Auf Installieren tippen. Mit Teilen kannst du die Datei zum Beispiel an ein anderes Gerät schicken.',3,[...L,...extra,lg]);
+    const f=$('stL').querySelector('button');if(f)f.focus();
+  }else{
+    kbBar(null);
+    setStat('bad','Das hat nicht geklappt',st.fehler,2,[...extra,lg]);
+  }
+}
+function kbZeigen(){kbRender();if(kbTimer)clearInterval(kbTimer);kbTimer=setInterval(()=>{if(!document.hidden)kbRender()},1000);scrollTo({top:0,behavior:'smooth'})}
+window.kbZeigen=kbZeigen;
 function fmtDate(s){try{return new Date(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}catch(e){return ''}}
 
 async function loadStandard(){
@@ -439,6 +484,12 @@ $('go').onclick=()=>{
   if($('pkg').value.trim())req.package=$('pkg').value.trim();
   if(burl)req.buildUrl=burl;
   for(const [i,k] of [['iu','iconUrl'],['bu','bannerUrl'],['su','splashUrl']])if($(i).value.trim())req[k]=$(i).value.trim();
+  if(KB){
+    const r=KB.bauen(JSON.stringify(req));
+    if(r){alert(r);return}
+    kbZeigen();
+    return;
+  }
   const al='abcdefghjkmnpqrstuvwxyz23456789';
   const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>al[b%al.length]).join('');
   const o={code,name,t:Date.now(),title:'[Build] '+name+' · '+code,body:'Bauauftrag. Bitte unverändert absenden.\n\n```json\n'+JSON.stringify(req)+'\n```\n'};
@@ -494,8 +545,21 @@ $('go').onclick=()=>{
   lb.onclick=e=>{if(!e.target.closest('.lbnav'))close()};
 })();
 loadStandard();loadAddons();loadRepos();
-if(load())poll();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&load()&&$('stat').classList.contains('on')&&!/ok|bad/.test($('stat').className))poll()});
+if(KB){
+  let g={};try{g=JSON.parse(KB.geraet())}catch(e){}
+  $('eigTxt').textContent='Du wählst Name und Addons. Gebaut wird direkt auf diesem Gerät, ganz ohne GitHub-Konto. Je nach Gerät dauert das 3 bis 15 Minuten und braucht etwa 450 MB freien Speicher.';
+  $('appHint').classList.add('hide');
+  $('go').textContent='Auf diesem Gerät bauen';
+  $('ghNote').textContent='Die App lädt Kodi und die Addons, baut daraus deine APK und signiert sie mit einem Schlüssel, der nur in dieser App auf diesem Gerät liegt. Updates für diese APK baust du deshalb wieder hier. Eine App mit gleichem Paketnamen von woanders (zum Beispiel der Sofort-Download) muss vorher deinstalliert werden, oder du wählst einen eigenen Paketnamen.'+(g.paketname===false?' Hinweis: Ein eigener Paketname geht erst ab Android 8.':'');
+  $('dsNote').innerHTML='<b>Datenschutz:</b> Dein Auftrag bleibt auf diesem Gerät. Es wird kein Ticket angelegt und nichts an uns geschickt. Geladen wird nur von Kodi, GitHub und den Addon-Quellen.';
+  $('s1').textContent='Vorbereiten';
+  if(g.abi)$('abi').value=/arm64|x86_64/.test(g.abi)?'a':'b';
+  $('stNew').onclick=()=>{if(kbTimer)clearInterval(kbTimer);kbTimer=null;kbKey='';kbBar(null);$('stat').className='card';const c=$('name').closest('.card');c.style.scrollMarginTop='14px';c.scrollIntoView({behavior:'smooth',block:'start'})};
+  const st=kbStatus();if(st&&(st.lauf||st.fertig||st.fehler))kbZeigen();
+}else{
+  if(load())poll();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&load()&&$('stat').classList.contains('on')&&!/ok|bad/.test($('stat').className))poll()});
+}
 </script>
 <footer>
   <div style="max-width: 80rem; margin: 2rem auto 0 auto; text-align: center;">

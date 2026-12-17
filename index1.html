@@ -145,8 +145,7 @@ footer{text-align:center;color:#4d6152;font-size:12px;margin-top:22px}
 </div>
 
 <div class="card"><h2>3 · Eigene APK bauen lassen</h2>
-<p class="mute" style="margin:0" id="eigTxt">Du wählst Name und Addons, gebaut wird in der Cloud. Dafür brauchst du ein <b>kostenloses GitHub-Konto</b> (<a href="https://github.com/signup" target="_blank" rel="noopener">hier anlegen</a>). Der Sofort-Download oben geht ohne Konto. Es stehen nur Addons aus unserem Team zur Auswahl.</p>
-<p class="mute" style="margin:10px 0 0" id="appHint">Ohne GitHub-Konto: Mit der App <b>Kodi bauen</b> baust du deine APK direkt auf dem Handy, Tablet oder Fire TV. <a href="https://github.com/Chrisophy/kodi-media/releases/download/bauen/Kodi-bauen.apk">App herunterladen</a> · Link für Downloader: <code>https://github.com/Chrisophy/kodi-media/releases/download/bauen/Kodi-bauen.apk</code></p></div>
+<p class="mute" style="margin:0" id="eigTxt">Du wählst Name und Addons, gebaut wird in der Cloud. Dafür brauchst du ein <b>kostenloses GitHub-Konto</b> (<a href="https://github.com/signup" target="_blank" rel="noopener">hier anlegen</a>). Der Sofort-Download oben geht ohne Konto. Es stehen nur Addons aus unserem Team zur Auswahl.</p></div>
 
 <div class="card"><h3><b>1</b>Name</h3>
 <label class="f">App-Name (frei wählbar)</label><input type="text" id="name" value="IT('s) Possible" maxlength="30">
@@ -548,7 +547,6 @@ loadStandard();loadAddons();loadRepos();
 if(KB){
   let g={};try{g=JSON.parse(KB.geraet())}catch(e){}
   $('eigTxt').textContent='Du wählst Name und Addons. Gebaut wird direkt auf diesem Gerät, ganz ohne GitHub-Konto. Je nach Gerät dauert das 3 bis 15 Minuten und braucht etwa 450 MB freien Speicher.';
-  $('appHint').classList.add('hide');
   $('go').textContent='Auf diesem Gerät bauen';
   $('ghNote').textContent='Die App lädt Kodi und die Addons, baut daraus deine APK und signiert sie mit einem Schlüssel, der nur in dieser App auf diesem Gerät liegt. Updates für diese APK baust du deshalb wieder hier. Eine App mit gleichem Paketnamen von woanders (zum Beispiel der Sofort-Download) muss vorher deinstalliert werden, oder du wählst einen eigenen Paketnamen.'+(g.paketname===false?' Hinweis: Ein eigener Paketname geht erst ab Android 8.':'');
   $('dsNote').innerHTML='<b>Datenschutz:</b> Dein Auftrag bleibt auf diesem Gerät. Es wird kein Ticket angelegt und nichts an uns geschickt. Geladen wird nur von Kodi, GitHub und den Addon-Quellen.';

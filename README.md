@@ -6,8 +6,10 @@
 Eine deutsche Kodi-Version mit eigenem Namen, eigenen Bildern und den Addons aus unserem Team. Jeder kann sich seine eigene APK in der Cloud bauen lassen, ganz ohne Technik-Wissen und ohne Token.
 
 **Webseite zum Herunterladen und Bestellen:** [https://chrisophy.github.io/kodi-media](https://chrisophy.github.io/kodi-media)
-oder ganz ohne GitHub Account mit unserer Kodi-bauen Android App:
-[https://github.com/Chrisophy/kodi-media/raw/main/Kodi-bauen.apk](https://github.com/Chrisophy/kodi-media/heads/main/Kodi-bauen.apk)
+
+
+Oder ganz ohne GitHub Account mit unserer Kodi-bauen Android App:
+[https://github.com/Chrisophy/kodi-media/raw/main/Kodi-bauen.apk](https://github.com/Chrisophy/kodi-media/raw/main/Kodi-bauen.apk) 
 
 > Inoffizielles Projekt. Es gehört nicht zum Team Kodi und nicht zur XBMC Foundation. Kodi ist eine Marke der XBMC Foundation.
 

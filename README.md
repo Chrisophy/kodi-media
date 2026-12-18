@@ -63,15 +63,6 @@ Fire TV und Android TV: Mit der App **Downloader** den APK-Link von der Webseite
 - Es werden nur Addons aus `addons-erlaubt.json` angenommen. Bild-Links müssen mit `https://` beginnen, dürfen höchstens 3 MB groß sein und müssen ein echtes PNG, JPG oder WebP sein.
 - Pro Nutzer läuft immer nur ein Bau gleichzeitig.
 
-## Für Betreiber
-
-- `prepare.mjs` prüft den Auftrag aus dem Ticket, `build.mjs` baut die APK um, `tools/Dx.java` kopiert beim Umbenennen des Pakets die Java-Klassen in den neuen Paketnamen. Ohne diese Kopie startet Kodi mit einem eigenen Paketnamen nicht.
-- `standard.json` beschreibt die Standard-APK. Sie wird mit dem Workflow „Standard-APK bauen“ gebaut und im Release `standard` veröffentlicht.
-- Kodi 21.3 wird beim Bauen von den offiziellen Kodi-Spiegeln geladen. Die APK für Kodi 22 liegt im Release `basis`.
-- Der Ordner `extra/` enthält Zusatz-ZIPs, die fest eingebaut werden: das Sprachpaket Deutsch, das Addon „Kodi Desktop“ und das Addon „IT('s) Possible Startmenü“. Desktop und Startmenü werden nur eingebaut, wenn sie bestellt wurden.
-- `addons-erlaubt.json` ist die Liste der Addons, die bestellt werden dürfen.
-- `repos-erlaubt.json` ist die Liste der Repositories, die bestellt werden dürfen (Kennung, Name, Beschreibung und feste Adresse der Repository-ZIP mit Version). Das Repository wird beim Bauen von dieser Adresse geladen. Liegt eine passende ZIP in `extra/`, hat diese Vorrang. Nicht bestellte Repositories werden nie eingebaut. Bei jedem Repository stehen dort auch die Zweige für Kodi 21 (`omega`) und Kodi 22 (`piers`) sowie die Liste der einzeln bestellbaren Addons (Kennung, Name, Beschreibung, Zweige). Beim Bauen wird die jeweils neueste Fassung geladen, zuerst aus dem Zweig der gewählten Kodi-Version, danach aus den älteren Zweigen (so wie Kodi es selbst tut). Fehlende Hilfs-Addons werden, wenn möglich, aus demselben Repository ergänzt. `repos-katalog.json` ist die daraus erzeugte Liste aller wählbaren Addons. Sie wird vom Workflow „Repo-Katalog aktualisieren“ (`tools/katalog.mjs`) wöchentlich und bei Änderungen an `repos-erlaubt.json` neu erstellt. Was in `ausgeschlossen` steht, wird nie angeboten. Ohne Katalog gilt die kurze Liste `addons` aus `repos-erlaubt.json`. Ein neues Repository wird dort eingetragen, nachdem geprüft wurde, dass es zu Kodi 21 (Omega) und Kodi 22 (Piers) passt.
-- Ohne eigenen Paketnamen heißt die App `de.itspossible.media`. Die Kodi-22-Vorabversion bekommt `de.itspossible.media.pre`, damit sie neben der stabilen Version installiert werden kann.
 
 ## Mitwirkende
 Team IT('s) Possible 

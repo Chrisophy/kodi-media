@@ -30,6 +30,7 @@ Eine deutsche Kodi-Version mit eigenem Namen, eigenen Bildern und den Addons aus
 - **Zusätzliche Repositories (optional):** Aus einer von uns gepflegten Liste lässt sich ein Fremd-Repository wie das „Kodinerds Addon Repo“ einbauen. Das Repository wird eingebaut. Zusätzlich lassen sich einzelne Addons daraus gleich mit einbauen. Die Liste stammt aus dem Repository selbst (mit Suche). Addons, die nur für ältere Kodi-Versionen gebaut sind, werden entsprechend gekennzeichnet und können Probleme machen. Alle anderen Addons des Repositories installierst du später selbst in Kodi („Addons“ → „Aus Repository installieren“). Skins daraus lassen sich auch als Standard-Skin wählen. Für fremde Repositories und deren Inhalte sind allein deren Betreiber verantwortlich.
 - **Bildschirmschoner** zur Wahl: Kodi-Standard (abdunkeln), schwarzer Bildschirm, Asteroids oder aus.
 - Gebaut für Android (Handy, Tablet, Android TV, Fire TV) in 64 Bit (`arm64-v8a`) und 32 Bit (`armeabi-v7a`).
+- **Komplette Builds per URL:** Jetzt lassen sich auch ganze Builds direkt mit einbauen. Einfach die URL zum Build eintragen – das Build wird beim Start automatisch installiert.
 
 ## Für Nutzer
 

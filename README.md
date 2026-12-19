@@ -8,7 +8,7 @@ Eine deutsche Kodi-Version mit eigenem Namen, eigenen Bildern und den Addons aus
 **Webseite zum Herunterladen und Bestellen:** [https://chrisophy.github.io/kodi-media](https://chrisophy.github.io/kodi-media)
 
 
-**Oder ganz ohne GitHub Account mit unserer Kodi-bauen Android App:**
+**Oder mit unserer Kodi-bauen Android App:**
 [https://github.com/Chrisophy/kodi-media/raw/main/Kodi-bauen.apk](https://github.com/Chrisophy/kodi-media/raw/main/Kodi-bauen.apk) 
 
 > Inoffizielles Projekt. Es gehört nicht zum Team Kodi und nicht zur XBMC Foundation. Kodi ist eine Marke der XBMC Foundation.

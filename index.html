@@ -555,8 +555,12 @@ if(KB){
   $('stNew').onclick=()=>{if(kbTimer)clearInterval(kbTimer);kbTimer=null;kbKey='';kbBar(null);$('stat').className='card';const c=$('name').closest('.card');c.style.scrollMarginTop='14px';c.scrollIntoView({behavior:'smooth',block:'start'})};
   const st=kbStatus();if(st&&(st.lauf||st.fertig||st.fehler))kbZeigen();
 }else{
-  if(load())poll();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&load()&&$('stat').classList.contains('on')&&!/ok|bad/.test($('stat').className))poll()});
+  const APK='https://github.com/Chrisophy/kodi-media/raw/main/Kodi-bauen.apk';
+  $('eigTxt').innerHTML='Gebaut wird mit unserer App <b>Kodi bauen</b> direkt auf deinem Android-Gerät, ganz ohne GitHub-Konto und ohne Anmeldung. Lade die App unten herunter, installiere sie und wähle dort Name und Addons. Der Sofort-Download oben geht ebenfalls ohne Konto.';
+  $('go').textContent='App „Kodi bauen“ herunterladen';
+  $('go').onclick=()=>{location.href=APK};
+  $('ghNote').innerHTML='Nach dem Download die Datei öffnen und das Installieren aus dieser Quelle erlauben. Dann die App starten: Dort siehst du dieselbe Auswahl. Gebaut wird auf deinem Gerät, das dauert je nach Gerät 3 bis 15 Minuten und braucht etwa 450 MB freien Speicher.';
+  $('dsNote').innerHTML='<b>Datenschutz:</b> Wir sammeln keine persönlichen Daten. Diese Seite hat keinen eigenen Server, keine Cookies und kein Tracking. Dein Auftrag bleibt in der App auf deinem Gerät, es wird kein Ticket angelegt.';
 }
 </script>
 <footer>

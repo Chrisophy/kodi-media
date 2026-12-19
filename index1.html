@@ -556,11 +556,12 @@ if(KB){
   const st=kbStatus();if(st&&(st.lauf||st.fertig||st.fehler))kbZeigen();
 }else{
   const APK='https://github.com/Chrisophy/kodi-media/raw/main/Kodi-bauen.apk';
-  $('eigTxt').innerHTML='Gebaut wird mit unserer App <b>Kodi bauen</b> direkt auf deinem Android-Gerät, ganz ohne GitHub-Konto und ohne Anmeldung. Lade die App unten herunter, installiere sie und wähle dort Name und Addons. Der Sofort-Download oben geht ebenfalls ohne Konto.';
-  $('go').textContent='App „Kodi bauen“ herunterladen';
-  $('go').onclick=()=>{location.href=APK};
-  $('ghNote').innerHTML='Nach dem Download die Datei öffnen und das Installieren aus dieser Quelle erlauben. Dann die App starten: Dort siehst du dieselbe Auswahl. Gebaut wird auf deinem Gerät, das dauert je nach Gerät 3 bis 15 Minuten und braucht etwa 450 MB freien Speicher.';
-  $('dsNote').innerHTML='<b>Datenschutz:</b> Wir sammeln keine persönlichen Daten. Diese Seite hat keinen eigenen Server, keine Cookies und kein Tracking. Dein Auftrag bleibt in der App auf deinem Gerät, es wird kein Ticket angelegt.';
+  for(let n=$('eigTxt').closest('.card');n&&n.tagName!=='SCRIPT';n=n.nextElementSibling)n.classList.add('hide');
+  $('stat').classList.add('hide');
+  const top=document.createElement('div');top.className='card';
+  top.innerHTML='<h2>Eigene APK bauen, ohne Konto</h2><p class="mute" style="margin:0 0 14px">Name, Addons, Design und mehr wählst du in unserer App <b>Kodi bauen</b>. Gebaut wird direkt auf deinem Android-Gerät, ganz ohne GitHub und ohne Anmeldung.</p><button class="big" id="appDl" type="button">App „Kodi bauen“ herunterladen</button><div class="note">Nach dem Download die Datei öffnen und das Installieren aus dieser Quelle erlauben (Schritte weiter unten bei „So installierst du die App“). Gebaut wird auf deinem Gerät, das dauert je nach Gerät 3 bis 15 Minuten und braucht etwa 450 MB freien Speicher.</div><div class="note"><b>Datenschutz:</b> Wir sammeln keine persönlichen Daten. Diese Seite hat keinen eigenen Server, keine Cookies und kein Tracking. Dein Auftrag bleibt in der App auf deinem Gerät.</div>';
+  $('stat').parentNode.insertBefore(top,$('stat'));
+  $('appDl').onclick=()=>{location.href=APK};
 }
 </script>
 <footer>

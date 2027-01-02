@@ -9,6 +9,7 @@
     "plugin.video.deezer",
     "plugin.video.exploreorg",
     "plugin.video.expressnews",
+    "plugin.video.filmsammlung",    
     "plugin.video.gezkino",
     "plugin.video.gitplayger",
     "plugin.video.gluecksrad",
@@ -35,6 +36,7 @@
     "script.unlock.moviescout",
     "service.htmlremote",
     "skin.its.possible",
+    "script.kodiset",    
     "script.megastalker",
     "script.module.unlock"
   ]
